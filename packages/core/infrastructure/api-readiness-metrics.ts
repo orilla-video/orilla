@@ -24,19 +24,30 @@ export function createApiReadinessMetrics(
   let inflight: Promise<string> | undefined;
   const observe = async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    timer.unref();
+    // A transport may not settle a pending fetch or stream read on abort.
+    // Use one deadline for the entire probe, including all response chunks.
+    let timer: NodeJS.Timeout | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error("Readiness timeout")),
+        timeoutMs,
+      );
+      timer.unref();
+    });
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
     let response: Response | undefined;
     let ready = false;
     try {
-      response = await fetch(url, {
-        signal: controller.signal,
-        redirect: "error",
-        credentials: "omit",
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-      });
+      response = await Promise.race([
+        deadline,
+        fetch(url, {
+          signal: controller.signal,
+          redirect: "error",
+          credentials: "omit",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        }),
+      ]);
       if (
         response.status !== 200 ||
         response.headers
@@ -51,7 +62,7 @@ export function createApiReadinessMetrics(
       const chunks: Uint8Array[] = [];
       let bytes = 0;
       while (true) {
-        const chunk = await reader.read();
+        const chunk = await Promise.race([deadline, reader.read()]);
         if (chunk.done) break;
         bytes += chunk.value.byteLength;
         if (bytes > 1024) throw Error();

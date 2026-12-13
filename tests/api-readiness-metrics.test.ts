@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createServer, type Server, type RequestListener } from "node:http";
 import type { AddressInfo } from "node:net";
 import { createApiReadinessMetrics } from "../packages/core/infrastructure/api-readiness-metrics.js";
@@ -143,3 +143,43 @@ it("coalesces concurrent observations into one request", async () => {
     texts.every((text) => text.includes("orilla_api_readiness_success 1\n")),
   ).toBe(true);
 });
+
+it.each(["headers", "body"])(
+  "enforces the deadline even if pending %s ignore the abort signal",
+  async (stage) => {
+    const observe = createApiReadinessMetrics("http://127.0.0.1/health/ready", {
+      timeoutMs: 50,
+    });
+    const pending = new Promise<Response>(() => {});
+    let cancelled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const request = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementationOnce(() =>
+        stage === "headers"
+          ? pending
+          : Promise.resolve(
+              new Response(stream, {
+                headers: { "Content-Type": "application/json" },
+              }),
+            ),
+      )
+      .mockResolvedValueOnce(Response.json({ status: "ok" }));
+    try {
+      const start = Date.now();
+      expect(await observe()).toContain("orilla_api_readiness_success 0\n");
+      expect(Date.now() - start).toBeLessThan(1200);
+      expect(request.mock.calls[0][1]?.signal?.aborted).toBe(true);
+      if (stage === "body") expect(cancelled).toBe(true);
+      expect(await observe()).toContain("orilla_api_readiness_success 1\n");
+      expect(request).toHaveBeenCalledTimes(2);
+    } finally {
+      request.mockRestore();
+    }
+  },
+  2000,
+);
