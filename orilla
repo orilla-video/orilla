@@ -153,9 +153,11 @@ configure() {
     private .local/orilla-project 600
     [ "$(cat .local/orilla-project)" = "$project" ] || die "Installation identity mismatch."
   fi
-  if engine network inspect "${project}_default" >/dev/null 2>&1; then
-    [ "$(engine network inspect --format '{{index .Labels "com.docker.compose.project"}}' "${project}_default")" = "$project" ] || die "Foreign network."
-  fi
+  for network in default ingress; do
+    if engine network inspect "${project}_$network" >/dev/null 2>&1; then
+      [ "$(engine network inspect --format '{{index .Labels "com.docker.compose.project"}}' "${project}_$network")" = "$project" ] || die "Foreign network."
+    fi
+  done
   ids=$(engine ps -aq --filter "label=com.docker.compose.project=$project")
   for cid in $ids; do
     [ "$(engine inspect --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$cid")" = "$PWD" ] || die "Project belongs to another checkout."
@@ -191,14 +193,20 @@ initialized() {
   [ -n "$init_id" ] && [ "$(engine inspect --format '{{.State.Status}}:{{.State.ExitCode}}' "$init_id")" = exited:0 ]
 }
 ready() {
-  initialized && running seaweedfs && healthy postgres && healthy api &&
-    healthy worker && healthy webhooks && healthy gateway &&
-    curl -qfs --noproxy '*' --max-time 3 "http://127.0.0.1:$app/health/ready" >/dev/null
+  waiting_for=init
+  initialized || return 1
+  waiting_for=seaweedfs
+  running seaweedfs || return 1
+  for waiting_for in postgres api worker webhooks gateway; do
+    healthy "$waiting_for" || return 1
+  done
+  waiting_for=loopback
+  curl -qfs --noproxy '*' --max-time 3 "http://127.0.0.1:$app/health/ready" >/dev/null
 }
 wait_ready() {
   deadline=$(($(date +%s)+150))
   until ready; do
-    [ "$(date +%s)" -lt "$deadline" ] || die "Services failed readiness. Run ./orilla status and ./orilla logs."
+    [ "$(date +%s)" -lt "$deadline" ] || die "Services failed readiness ($waiting_for). Run ./orilla status and ./orilla logs."
     sleep 2
   done
 }

@@ -54,6 +54,10 @@ function failureReason(error: unknown) {
     return "Insufficient disk space on the container host.";
   if (/Initialization failed|Initialization timed out/.test(output))
     return "Initialization or migration failed.";
+  const pending = output.match(
+    /Services failed readiness \((init|seaweedfs|postgres|api|worker|webhooks|gateway|loopback)\)/,
+  );
+  if (pending) return `Readiness check failed for ${pending[1]}.`;
   if (/Services failed readiness|Not ready/.test(output))
     return "A required service did not become ready.";
   if (/bind: address already in use|port is already allocated/.test(output))
@@ -235,7 +239,7 @@ export async function cleanupFixture(root: string, engine: Engine) {
     const allowed =
       kind === "volume"
         ? ["postgres-data", "objects", "worker-scratch"]
-        : ["default"];
+        : ["default", "ingress"];
     for (const resource of names.split(/\s+/).filter(Boolean)) {
       check(
         allowed.some((key) => resource === name + "_" + key),

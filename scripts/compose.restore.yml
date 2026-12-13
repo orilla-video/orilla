@@ -2,11 +2,15 @@
 networks:
   default:
     internal: true
+  # Docker needs a non-internal bridge to publish the loopback ports.
+  ingress: {}
 
 # Docker copies the contents of image mount points into new volumes by
 # default. SeaweedFS ships /data/filerldb2. Only the verified archives may
 # populate the empty recovery volumes, including their root ownership.
 services:
+  gateway:
+    networks: [default, ingress]
   postgres:
     volumes:
       - type: volume

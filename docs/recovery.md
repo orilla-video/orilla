@@ -58,7 +58,9 @@ Recovery verifies both directories before creating a new project.
 The database image must match. It extracts only into empty, stopped
 project volumes. It restores credentials and environment identities
 while using the new project's name and loopback origins. The temporary
-stack runs on an internal Compose network to limit outbound delivery.
+stack keeps the database, storage, API and workers on an internal Compose
+network to limit outbound delivery. Only the Nginx gateway also joins a
+second bridge to publish the dashboard and storage ports on loopback.
 Use synthetic data for rehearsals. Background workers can still
 process pending work in the clone. Never expose both copies publicly.
 A partial extraction leaves a `restore-pending` marker that blocks reuse.

@@ -200,6 +200,11 @@ it("reports the failing stage without disclosing command output or blaming cache
       stderr: "#7 RUN apt-get update\n#7 CACHED\nprivate-fixture",
     }),
   ).not.toMatch(/registry|private-fixture/);
+  expect(
+    diagnosis({
+      stderr: "Services failed readiness (loopback). private-fixture",
+    }),
+  ).toBe("Readiness check failed for loopback.");
   expect(diagnosis({ stderr: "ERR_PNPM_FETCH_403 private-fixture" })).toBe(
     "Check the container build and package registry access.",
   );
@@ -264,6 +269,16 @@ it.runIf(compose)(
     expect(result.status).toBe(0);
     const { services, networks } = JSON.parse(result.stdout);
     expect(networks.default.internal).toBe(true);
+    expect(networks.ingress.internal).toBeFalsy();
+    for (const name of Object.keys(services)) {
+      const connected = Object.keys(services[name].networks).sort();
+      expect(connected).toEqual(
+        name === "gateway" ? ["default", "ingress"] : ["default"],
+      );
+    }
+    expect(
+      services.gateway.ports.map((port: { host_ip: string }) => port.host_ip),
+    ).toEqual(["127.0.0.1", "127.0.0.1"]);
     for (const [service, source, target] of [
       ["postgres", "postgres-data", "/var/lib/postgresql/data"],
       ["seaweedfs", "objects", "/data"],
