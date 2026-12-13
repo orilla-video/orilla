@@ -100,9 +100,13 @@ async function receipt(state: "unknown" | "finished" | "cleaned", age = 600) {
   );
 }
 async function multipart(age: number, dueIn: number | string) {
+  // The report round-trips its transaction timestamp through a JS Date.
+  // Match its precision even when both transactions start in the same millisecond.
   await pool.query(
     `INSERT INTO upload_multipart_cleanup(upload_id,s3_id,first_seen_at,next_check_at)
-    VALUES($1,$2,now()-$3::int*interval '1 second',CASE WHEN $4='-infinity' THEN '-infinity'::timestamptz ELSE now()+$4::int*interval '1 second' END)`,
+    SELECT $1,$2,observed-$3::int*interval '1 second',
+      CASE WHEN $4='-infinity' THEN '-infinity'::timestamptz ELSE observed+$4::int*interval '1 second' END
+    FROM (SELECT date_trunc('milliseconds', now()) AS observed) AS fixture`,
     [upload, secret + randomUUID(), age, String(dueIn)],
   );
 }
