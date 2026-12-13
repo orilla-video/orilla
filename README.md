@@ -2,6 +2,10 @@
 
 Run a video library on your own infrastructure. Upload or import video, encode it with FFmpeg, and deliver adaptive HLS through public or signed playback links. The dashboard includes teams, environment quotas, usage, analytics, clips and webhooks. Standalone administration is the default. You can run Core without an external account.
 
+[![Orilla Core dashboard playing a flower opening over HLS, with three video quality levels available](docs/media/orilla-preview.gif)](docs/media/orilla-core.mp4?raw=true)
+
+[Download the 48-second demo](docs/media/orilla-core.mp4?raw=true) (MP4, 5 MB) · [Follow the walkthrough](docs/demo.md)
+
 ## Run locally
 
 Start in a clean copy on a Unix host with a local Docker engine, Compose v2, a POSIX shell, curl, OpenSSL and standard command-line utilities. The first build downloads public images and packages. The application, database, object storage and media tools run in containers.
