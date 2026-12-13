@@ -14,7 +14,9 @@ const tenant = randomUUID(),
   key = "series-" + randomUUID();
 const database = "monitor_series_" + randomUUID().replaceAll("-", ""),
   previous = process.env.DATABASE_URL;
-const base = Math.floor(Date.now() / 60000) * 60000 - 120000;
+// The boundary case sends a heartbeat 129 seconds after this minute.
+// Keep the entire packet in the past even at the start of a new minute.
+const base = Math.floor(Date.now() / 60000) * 60000 - 180000;
 const auth = (id = token) => ({
   authorization: "Basic " + Buffer.from(id + ":" + secret).toString("base64"),
 });
