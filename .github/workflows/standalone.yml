@@ -55,28 +55,14 @@ jobs:
           curl --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused --max-time 3 http://127.0.0.1:8338/ -o /dev/null
           pnpm migrate
           # Keep assertion data, HTTP URLs and credentials out of runner logs.
-          if ! pnpm test --reporter=json --outputFile=.local/results.json >.local/test.log 2>&1; then
-            node <<'NODE'
-          const fs = require("node:fs");
-          if (!fs.existsSync(".local/results.json")) {
-            console.error("Vitest exited before writing a report.");
-            process.exit(1);
-          }
-          const report = JSON.parse(fs.readFileSync(".local/results.json", "utf8"));
-          for (const suite of report.testResults.filter(s => s.status === "failed")) {
-            const file = suite.name.match(/tests\/[\w/-]+\.test\.ts$/)?.[0] ?? "unknown suite";
-            console.error("Failed:", file);
-            for (const test of suite.assertionResults.filter(t => t.status === "failed")) {
-              for (const trace of test.failureMessages) {
-                const category = trace.match(/\b(AssertionError|TypeError|ReferenceError|ENOENT|EACCES|ECONNREFUSED|EADDRINUSE|ENOSPC|ETIMEDOUT|Test timed out|Hook timed out)\b/)?.[0];
-                const location = trace.match(/(?:tests|apps|packages|scripts)\/[\w./-]+\.tsx?:\d+:\d+/)?.[0];
-                console.error(category ?? "Test failure", location ?? file);
-              }
-            }
-          }
-          NODE
+          result=0
+          pnpm test --reporter=./scripts/ci-reporter.ts >.local/test.log 2>&1 || result=$?
+          if [ ! -s .local/ci-summary.txt ]; then
+            echo "Vitest exited before writing a summary (exit $result)."
             exit 1
           fi
+          cat .local/ci-summary.txt
+          if [ "$result" -ne 0 ]; then exit "$result"; fi
           echo "Core tests passed, including managed authorization and quota policy."
           # The entire GitHub-hosted VM, including its volumes, is disposable.
 
