@@ -2,13 +2,13 @@
 
 Run a video library on your own infrastructure. Upload or import video, encode it with FFmpeg, and deliver adaptive HLS through public or signed playback links. The dashboard includes teams, environment quotas, usage, analytics, clips and webhooks. Standalone administration is the default. You can run Core without an external account.
 
-## See Orilla in an online course
+## Behind Play
 
-A student previews an animation, watches the full lesson and answers a question. The instructor uses one upload for both players and checks the viewing time in Orilla.
+How does one MP4 become a looping preview and a full lesson on a course website? Follow the file through Orilla, see how a server can restrict playback and check how much video the learner watched.
 
-[![Course preview, embedded lesson and a student answering a question about parallax](docs/media/orilla-course.gif)](docs/media/orilla-course.mp4?raw=true)
+[![Behind Play. One landscape animation becomes three streaming resolutions and plays inside a sample course.](docs/media/orilla-overview.gif)](docs/media/orilla-overview.mp4?raw=true)
 
-[Download the course demo](docs/media/orilla-course.mp4?raw=true) (48 seconds, MP4) · [Set up both embeds](docs/course.md) · [Tour the dashboard](docs/demo.md)
+[Watch Behind Play](docs/media/orilla-overview.mp4?raw=true) (1:24, MP4, English) · [Read the timed guide](docs/overview.md) · [Build the course example](docs/course.md) · [Tour the dashboard](docs/demo.md)
 
 ## Run locally
 
