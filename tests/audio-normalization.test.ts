@@ -1,3 +1,4 @@
+import { measureLoudness } from "./helpers/measure-loudness.js";
 import { afterAll, beforeAll, it, expect } from "vitest";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -53,28 +54,7 @@ async function fixture(name: string, channels = 2, amplitude = 0.005) {
 }
 // Independent decoded-output measurement: no production normalization helpers.
 async function measure(path: string) {
-  const { stdout } = await exec(
-    config.ffmpeg,
-    [
-      "-v",
-      "error",
-      "-nostdin",
-      "-protocol_whitelist",
-      "file,crypto,data",
-      "-i",
-      path,
-      "-map",
-      "0:a:0",
-      "-vn",
-      "-af",
-      "loudnorm=I=-24:TP=-2:LRA=11:print_format=json:stats_file=-",
-      "-f",
-      "null",
-      "-",
-    ],
-    { timeout: 60000, maxBuffer: 1024 * 1024 },
-  );
-  const stats = JSON.parse(stdout),
+  const stats = await measureLoudness(path),
     numeric = (value: string) => (value === "-inf" ? -Infinity : Number(value));
   return { integrated: numeric(stats.input_i), peak: numeric(stats.input_tp) };
 }

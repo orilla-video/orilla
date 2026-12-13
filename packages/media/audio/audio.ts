@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { config } from "../../core/infrastructure/config.js";
 import {
   InvalidMediaError,
@@ -13,12 +14,16 @@ export async function normalizationFilter(
   signal?: AbortSignal,
   preFilter?: string,
 ): Promise<string | undefined> {
+  // FFmpeg 6/7 write loudnorm reports to stderr. Give this filter a unique
+  // name so embedded metadata cannot impersonate the report.
+  const filter = "loudnorm@orilla_" + randomBytes(16).toString("hex");
   const raw = await runMediaProcess(
     config.ffmpeg,
     [
       "-hide_banner",
       "-v",
-      "error",
+      "info",
+      "-nostats",
       "-nostdin",
       "-xerror",
       "-protocol_whitelist",
@@ -34,16 +39,24 @@ export async function normalizationFilter(
       "-dn",
       "-af",
       (preFilter ? preFilter + "," : "") +
-        "loudnorm=I=-24:TP=-2:LRA=11:print_format=json:stats_file=-",
+        filter +
+        "=I=-24:TP=-2:LRA=11:print_format=json",
       "-f",
       "null",
       "-",
     ],
-    { signal, timeout: 3 * 60 * 60 * 1000 },
+    { signal, timeout: 3 * 60 * 60 * 1000, captureStderr: true },
   );
   let report: Record<string, unknown>;
   try {
-    report = JSON.parse(raw);
+    const marker = "[" + filter + " @ ";
+    const index = raw.lastIndexOf(marker);
+    if (index < 0) throw new Error();
+    const match = /^[^\]\r\n]+\]\s*(\{[^{}]+\})/.exec(
+      raw.slice(index + marker.length),
+    );
+    if (!match) throw new Error();
+    report = JSON.parse(match[1]);
     if (!report || typeof report !== "object") throw new Error();
   } catch {
     throw new InvalidMediaError("Invalid audio loudness report");

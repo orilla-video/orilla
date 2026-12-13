@@ -1,3 +1,4 @@
+import { measureLoudness } from "./helpers/measure-loudness.js";
 import { beforeAll, afterAll, it, expect } from "vitest";
 import { mkdtemp, rm, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -136,19 +137,7 @@ it("ignores attached artwork while retaining stereo and normalizing HLS/static/m
     }),
     hls = join(out.directory, "audio/index.m3u8");
   await inspect(hls);
-  const level = JSON.parse(
-    await runMediaProcess(config.ffmpeg, [
-      "-v",
-      "error",
-      "-i",
-      hls,
-      "-af",
-      "loudnorm=I=-24:TP=-2:LRA=11:print_format=json:stats_file=-",
-      "-f",
-      "null",
-      "-",
-    ]),
-  );
+  const level = await measureLoudness(hls);
   expect(Number(level.input_i)).toBeGreaterThanOrEqual(-25);
   expect(Number(level.input_i)).toBeLessThanOrEqual(-23);
   const m4a = join(dir, "static.m4a"),

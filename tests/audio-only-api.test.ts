@@ -1,3 +1,4 @@
+import { measureLoudness } from "./helpers/measure-loudness.js";
 import { beforeAll, afterAll, it, expect } from "vitest";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { mkdtemp, readFile, writeFile, copyFile, rm } from "node:fs/promises";
@@ -181,19 +182,7 @@ it("publishes SDK audio uploads, derivatives, signed playback and independent cl
   const publicId = ready.playback_ids!.find((p) => p.policy === "public")!.id,
     signedId = ready.playback_ids!.find((p) => p.policy === "signed")!.id;
   const playable = await hls(`/stream/${publicId}.m3u8`, "published");
-  const measured = JSON.parse(
-    await runMediaProcess(config.ffmpeg, [
-      "-v",
-      "error",
-      "-i",
-      playable,
-      "-af",
-      "loudnorm=I=-24:TP=-2:LRA=11:print_format=json:stats_file=-",
-      "-f",
-      "null",
-      "-",
-    ]),
-  );
+  const measured = await measureLoudness(playable);
   expect(Math.abs(Number(measured.input_i) + 24)).toBeLessThanOrEqual(1);
   const descriptor = (await app.inject(`/playback/${publicId}`)).json();
   expect(descriptor.posterUrl).toBeUndefined();

@@ -1,3 +1,4 @@
+import { measureLoudness } from "../helpers/measure-loudness.js";
 import { returnToLibrary } from "./fixtures/library-navigation.js";
 import { test, expect } from "@playwright/test";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
@@ -556,19 +557,7 @@ test("enabled normalization on a real Uppy upload produces normalized HLS and pr
       { headers },
     );
     expect(grant.status()).toBe(200);
-    const stats = JSON.parse(
-      await runMediaProcess(config.ffmpeg, [
-        "-v",
-        "error",
-        "-i",
-        (await grant.json()).url,
-        "-af",
-        "loudnorm=I=-24:TP=-2:LRA=11:print_format=json:stats_file=-",
-        "-f",
-        "null",
-        "-",
-      ]),
-    );
+    const stats = await measureLoudness((await grant.json()).url);
     expect(Math.abs(Number(stats.input_i) + 24)).toBeLessThanOrEqual(1);
     await returnToLibrary(page);
     await page

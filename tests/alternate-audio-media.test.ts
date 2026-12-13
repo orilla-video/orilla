@@ -1,3 +1,4 @@
+import { measureLoudness } from "./helpers/measure-loudness.js";
 import { beforeAll, afterAll, it, expect } from "vitest";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -140,24 +141,7 @@ it("normalizes the delivered interval and preserves multichannel output", async 
   );
   expect(probe.streams[0].channels).toBe(6);
   expect(Number(probe.streams[0].sample_rate)).toBe(48000);
-  const stats = JSON.parse(
-    (
-      await run(config.ffmpeg, [
-        "-v",
-        "error",
-        "-nostdin",
-        "-protocol_whitelist",
-        "file,crypto,data",
-        "-i",
-        path,
-        "-af",
-        "loudnorm=I=-24:TP=-2:LRA=11:print_format=json:stats_file=-",
-        "-f",
-        "null",
-        "-",
-      ])
-    ).stdout,
-  );
+  const stats = await measureLoudness(path);
   expect(Number(stats.input_i)).toBeGreaterThan(-25);
   expect(Number(stats.input_i)).toBeLessThan(-23);
 });

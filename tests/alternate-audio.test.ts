@@ -1,3 +1,4 @@
+import { measureLoudness } from "./helpers/measure-loudness.js";
 import { beforeAll, afterAll, it, expect, vi } from "vitest";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, mkdir } from "node:fs/promises";
@@ -99,22 +100,7 @@ async function audioLoudness(trackId: string) {
   await mkdir(join(folder, "audio"), { recursive: true });
   for (const file of row.output_files)
     await downloadObject(row.output_prefix + "/" + file, join(folder, file));
-  return JSON.parse(
-    await runMediaProcess(config.ffmpeg, [
-      "-v",
-      "error",
-      "-nostdin",
-      "-protocol_whitelist",
-      "file,crypto,data",
-      "-i",
-      join(folder, "audio/index.m3u8"),
-      "-af",
-      "loudnorm=I=-24:TP=-2:LRA=11:print_format=json:stats_file=-",
-      "-f",
-      "null",
-      "-",
-    ]),
-  );
+  return measureLoudness(join(folder, "audio/index.m3u8"));
 }
 async function asset() {
   const id = randomUUID(),

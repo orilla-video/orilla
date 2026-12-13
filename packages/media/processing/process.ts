@@ -15,6 +15,8 @@ export function runMediaProcess(
     signal?: AbortSignal;
     timeout?: number;
     onStdout?: (chunk: string) => void;
+    /** Use the bounded stderr tail for filters that log measurements. */
+    captureStderr?: boolean;
   } = {},
 ): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -93,8 +95,15 @@ export function runMediaProcess(
           )
             ? MediaProcessError
             : InvalidMediaError;
-        reject(new ErrorClass(`Media command failed: ${stderr}`));
-      } else resolve(stdout);
+        // Info-level logs can contain untrusted metadata and local paths.
+        reject(
+          new ErrorClass(
+            options.captureStderr
+              ? "Media measurement failed"
+              : `Media command failed: ${stderr}`,
+          ),
+        );
+      } else resolve(options.captureStderr ? stderr : stdout);
     });
   });
 }

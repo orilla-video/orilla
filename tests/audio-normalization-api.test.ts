@@ -1,10 +1,9 @@
+import { measureLoudness } from "./helpers/measure-loudness.js";
 import { beforeAll, afterAll, it, expect } from "vitest";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, copyFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import type { JobWithMetadata } from "pg-boss";
 import Mux from "@mux/ts";
 import { buildApp } from "../apps/api/src/app.js";
@@ -25,9 +24,8 @@ const app = await buildApp(),
   secret = randomBytes(24).toString("hex"),
   key = randomBytes(24).toString("hex"),
   headers = { authorization: "Bearer " + key };
-const exec = promisify(execFile),
-  job = <T>(data: T) =>
-    ({ data, retryCount: 0, retryLimit: 2 }) as JobWithMetadata<T>;
+const job = <T>(data: T) =>
+  ({ data, retryCount: 0, retryLimit: 2 }) as JobWithMetadata<T>;
 let sdk: Mux, dir: string, source: string;
 beforeAll(async () => {
   await pool.query("INSERT INTO tenants(id,name) VALUES($1,$2)", [
@@ -100,26 +98,7 @@ afterAll(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 async function measured(path: string) {
-  const { stdout } = await exec(
-    config.ffmpeg,
-    [
-      "-v",
-      "error",
-      "-nostdin",
-      "-i",
-      path,
-      "-map",
-      "0:a:0",
-      "-vn",
-      "-af",
-      "loudnorm=I=-24:TP=-2:LRA=11:print_format=json:stats_file=-",
-      "-f",
-      "null",
-      "-",
-    ],
-    { timeout: 60000, maxBuffer: 1024 * 1024 },
-  );
-  return Number(JSON.parse(stdout).input_i);
+  return Number((await measureLoudness(path)).input_i);
 }
 async function normalizedObject(objectKey: string, name: string) {
   const path = join(dir, name);
