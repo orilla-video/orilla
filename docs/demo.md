@@ -2,6 +2,8 @@
 
 [Download the Orilla Core walkthrough](media/orilla-core.mp4?raw=true) · MP4 · 48 seconds · 5 MB
 
+[See how a course uses two embeds from one video](course.md).
+
 The recording shows a local Orilla Core installation running in Chromium. It starts after sign-in. The captions describe each step over an instrumental soundtrack. The encoding wait is shortened.
 
 | Time | What happens on screen |

@@ -2,9 +2,13 @@
 
 Run a video library on your own infrastructure. Upload or import video, encode it with FFmpeg, and deliver adaptive HLS through public or signed playback links. The dashboard includes teams, environment quotas, usage, analytics, clips and webhooks. Standalone administration is the default. You can run Core without an external account.
 
-[![Orilla Core dashboard playing a flower opening over HLS, with three video quality levels available](docs/media/orilla-preview.gif)](docs/media/orilla-core.mp4?raw=true)
+## See Orilla in an online course
 
-[Download the 48-second demo](docs/media/orilla-core.mp4?raw=true) (MP4, 5 MB) · [Follow the walkthrough](docs/demo.md)
+A student previews an animation, watches the full lesson and answers a question. The instructor uses one upload for both players and checks the viewing time in Orilla.
+
+[![Course preview, embedded lesson and a student answering a question about parallax](docs/media/orilla-course.gif)](docs/media/orilla-course.mp4?raw=true)
+
+[Download the course demo](docs/media/orilla-course.mp4?raw=true) (48 seconds, MP4) · [Set up both embeds](docs/course.md) · [Tour the dashboard](docs/demo.md)
 
 ## Run locally
 
