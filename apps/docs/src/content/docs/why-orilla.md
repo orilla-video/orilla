@@ -30,7 +30,7 @@ Use an iframe when you want to place a ready video on a page. Use the React comp
 
 The workflow also accepts audio-only sources. Downloads are generated separately as MP4 or M4A; they have their own processing state and availability.
 
-See [player integration](/player/), [track uploads](/integrations/uploads/), and [current formats and limits](/reference/limits/). The SDK and player are currently built from the repository; their guides explain local installation.
+See [player integration](/player/), [track uploads](/integrations/uploads/), and [current formats and limits](/reference/limits/). Get the [SDK](https://www.npmjs.com/package/@orilla-video/sdk) and [player](https://www.npmjs.com/package/@orilla-video/player) from npm.
 
 ## Make publication an explicit decision
 

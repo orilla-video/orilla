@@ -10,10 +10,12 @@ export default defineConfig({
     port: 5178,
     strictPort: true,
     proxy: Object.fromEntries(
-      ["/v1", "/media", "/health", "/dashboard"].map((path) => [
-        path,
-        { target: "http://127.0.0.1:4321", changeOrigin: true },
-      ]),
+      ["/v1", "/video/v1", "/data/v1", "/media", "/health", "/dashboard"].map(
+        (path) => [
+          path,
+          { target: "http://127.0.0.1:4321", changeOrigin: true },
+        ],
+      ),
     ),
   },
   build: { outDir: "../../dist/web", emptyOutDir: true },

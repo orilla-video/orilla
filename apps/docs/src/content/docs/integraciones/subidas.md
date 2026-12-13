@@ -4,7 +4,7 @@ description: Use upload capabilities and resumable video, subtitle, and audio he
 slug: integrations/uploads
 ---
 
-The [local SDK 0.1.30](/integrations/sdk/) offers two workflows: primary video with a browser capability URL, and attached tracks with server helpers for Node.js 22 or later. Keep session IDs and the original file to recover from interruptions.
+The [TypeScript SDK](/integrations/sdk/) offers two workflows: primary video with a browser capability URL, and attached tracks with server helpers for Node.js 22 or later. Keep session IDs and the original file to recover from interruptions.
 
 ## Primary video from the browser
 

@@ -136,6 +136,17 @@ test("dashboard sessions, environments, tokens, webhooks, invitations and real u
       .getByLabel("Environment", { exact: true })
       .inputValue();
     await page.getByRole("link", { name: "API tokens", exact: true }).click();
+    const setup = page.getByText("Connect your app with npm", { exact: true });
+    await setup.click();
+    for (const name of ["@orilla-video/sdk", "@orilla-video/player"]) {
+      await expect(
+        page.getByRole("link", { name, exact: true }),
+      ).toHaveAttribute("href", `https://www.npmjs.com/package/${name}`);
+      await expect(
+        page.getByRole("button", { name: `Copy install command for ${name}` }),
+      ).toBeVisible();
+    }
+    await setup.click();
     await page.getByLabel("Token name").fill("Aplicación de pruebas");
     await page
       .getByRole("button", { name: "Create token", exact: true })

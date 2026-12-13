@@ -9,14 +9,10 @@ signed playback. An existing public playback ID stays public.
 
 ## Run the integration tests
 
-From the Core root, use the root Node version and pnpm lockfile first.
-The Payload package has its own Node version and npm lockfile. It uses the
-local SDK and player builds. Installing it is optional for Core.
+This optional integration has its own Node version and npm lockfile. It installs
+the [SDK](https://www.npmjs.com/package/@orilla-video/sdk) and [player](https://www.npmjs.com/package/@orilla-video/player) directly from npm. Start in the Core repository root.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm build:sdk
-pnpm build:player
 cd integrations/payload
 nvm use
 npm ci --ignore-scripts --no-fund --no-audit
@@ -43,7 +39,7 @@ drive a full Next.js Payload admin in a browser.
 
 [Example collection](example/articles.ts) is the collection used in the
 tests. Register both the field and endpoint in the same collection. In a
-local Payload project, link this package and the two built Orilla packages,
+local Payload project, link this package,
 ensure the admin can resolve `@orilla-video/payload-dev/client`, transpile
 the package's TypeScript in your host and regenerate the Payload import map.
 Use the same React instance for the admin and the player.

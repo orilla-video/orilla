@@ -14,7 +14,7 @@ For a complete first integration, follow [Play your first video](/quickstart/), 
 npm install @orilla-video/sdk
 ```
 
-The package includes TypeScript declarations and supports ESM on Node.js 22 or later.
+The [SDK on npm](https://www.npmjs.com/package/@orilla-video/sdk) includes TypeScript declarations and supports ESM on Node.js 22 or later. Open **API tokens** in your dashboard and expand **Connect your app with npm** to find your API URL.
 
 ## Build from source
 
@@ -99,4 +99,4 @@ Lists preserve their envelope and are paginated explicitly with `page`/`limit`; 
 
 HTTP errors are `OrillaAPIError`, with `status`, `type`, and `messages`. The default timeout is 30 seconds per request; you can pass `{ signal, timeoutMs }`. The SDK does not automatically retry mutations and rejects redirects. Preserve idempotency UUIDs and durable upload IDs to recover lost responses without duplicating resources.
 
-A local package version does not certify publication or remote availability of each workflow. See [implementation status](/reference/status/).
+Check [implementation status](/reference/status/) to validate your deployment.

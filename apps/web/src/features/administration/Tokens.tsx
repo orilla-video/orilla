@@ -4,6 +4,65 @@ import { date } from "./formatters";
 import { Header, Notice, Secret, Confirm } from "./Controls";
 import { useAction } from "./useAction";
 
+const packages = [
+  {
+    name: "@orilla-video/sdk",
+    target: "Node.js 22+ · Server",
+    command: "npm install @orilla-video/sdk",
+  },
+  {
+    name: "@orilla-video/player",
+    target: "React 19 · Browser",
+    command: "npm install @orilla-video/player react@^19 react-dom@^19",
+  },
+];
+
+function PackageSetup() {
+  const [message, setMessage] = useState("");
+  async function copy(command: string, name: string) {
+    try {
+      await navigator.clipboard.writeText(command);
+      setMessage(`Copied the install command for ${name}.`);
+    } catch {
+      setMessage("Select the install command and copy it manually.");
+    }
+  }
+  return (
+    <details className="package-setup admin-section">
+      <summary>Connect your app with npm</summary>
+      <p>
+        Set <code>ORILLA_API_URL</code> to <code>{window.location.origin}</code>
+        . Keep the token ID and secret on your server. Give the player only the
+        playback URL and playback ID.
+      </p>
+      {packages.map(({ name, target, command }) => (
+        <div className="management-row" key={name}>
+          <div>
+            <a
+              href={`https://www.npmjs.com/package/${name}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {name}
+            </a>
+            <span>{target}</span>
+            <code>{command}</code>
+          </div>
+          <button
+            type="button"
+            className="secondary"
+            aria-label={`Copy install command for ${name}`}
+            onClick={() => void copy(command, name)}
+          >
+            Copy command
+          </button>
+        </div>
+      ))}
+      <p role="status">{message}</p>
+    </details>
+  );
+}
+
 export function Tokens({ environmentId }: { environmentId: string }) {
   type Token = {
     id: string;
@@ -37,6 +96,7 @@ export function Tokens({ environmentId }: { environmentId: string }) {
           onDismiss={() => setSecret("")}
         />
       )}
+      <PackageSetup />
       <section className="admin-section">
         <h2>Create token</h2>
         <form

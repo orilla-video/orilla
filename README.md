@@ -26,6 +26,15 @@ The browser needs both loopback origins, including the upload gateway at `http:/
 
 This setup targets one local machine. It provides no TLS, outbound email configuration, redundancy or offsite storage. Configure quotas before admitting users. Transcoding requires CPU, temporary disk and enough persistent storage for sources and renditions.
 
+## Connect your app with npm
+
+| Package | Use it for | Install |
+| --- | --- | --- |
+| [@orilla-video/sdk](https://www.npmjs.com/package/@orilla-video/sdk) | [Node.js 22+ backend](packages/sdk/README.md) · uploads, playback access and analytics | `npm install @orilla-video/sdk` |
+| [@orilla-video/player](https://www.npmjs.com/package/@orilla-video/player) | [React 19 or HTML](packages/player/README.md) · adaptive video playback | `npm install @orilla-video/player` |
+
+Open **API tokens** in the dashboard to find your installation URL and create a token for the selected environment. Keep the token ID and secret on your server. Pass only playback details to the browser. The [Next.js example](examples/next/README.md) and [Payload integration](integrations/payload/README.md) install both packages directly from npm.
+
 ## Update and recover
 
 Drain active jobs and create a [cold backup](docs/recovery.md). Keep the matching source, images and separate key material. Rehearse recovery into a fresh copy. To upgrade, replace the source in place, keeping private state and volumes, then run `./orilla up`. It rebuilds and applies migrations. Check login, permissions and existing video playback before accepting new uploads.

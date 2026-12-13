@@ -4,6 +4,11 @@
   "license": "MIT",
   "type": "module",
   "description": "TypeScript client for the Orilla Video API",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RivierGrullon/orilla.git",
+    "directory": "packages/sdk"
+  },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"

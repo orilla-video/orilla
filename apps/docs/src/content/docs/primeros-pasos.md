@@ -23,9 +23,9 @@ You need the dashboard address and an account or an invitation from an administr
 
 You need the API URL and an environment token's credentials. Your backend uses these credentials; the browser receives only the links and playback authorizations it needs.
 
-[Play your first video](/quickstart/) is a complete example: install the local SDK, import a URL, wait for processing, and embed the ready asset.
+[Play your first video](/quickstart/) is a complete example: install the SDK from npm, import a URL, wait for processing, and embed the ready asset.
 
-1. Build and install the [TypeScript SDK](/integrations/sdk/) from the repository.
+1. Install the [TypeScript SDK](/integrations/sdk/) with `npm install @orilla-video/sdk`.
 2. Create or retrieve an asset from your backend.
 3. Wait for processing to finish, using polling or a webhook.
 4. Integrate the [player](/player/) and configure [access](/security/).

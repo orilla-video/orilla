@@ -13,8 +13,8 @@
     "test": "node --import tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@orilla-video/sdk": "file:../../packages/sdk",
-    "@orilla-video/player": "file:../../dist/player"
+    "@orilla-video/player": "0.1.2",
+    "@orilla-video/sdk": "0.1.31"
   },
   "peerDependencies": {
     "@payloadcms/ui": "^3.96.0",

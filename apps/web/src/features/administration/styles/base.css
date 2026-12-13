@@ -187,3 +187,34 @@
 .mfa-recovery-ack label {
   min-height: 44px;
 }
+
+.package-setup summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+.package-setup > p {
+  margin-top: 12px;
+  max-width: 70ch;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.package-setup .management-row {
+  max-width: 740px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.package-setup .management-row a {
+  width: fit-content;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.package-setup .management-row code {
+  font-size: 13px;
+  line-height: 1.6;
+  user-select: all;
+}

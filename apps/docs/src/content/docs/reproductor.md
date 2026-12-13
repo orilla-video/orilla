@@ -28,7 +28,7 @@ The same dialog lets you [share a clip](/video/clips/) with segment-aligned boun
 
 ## React
 
-Install the React player from npm. React 19 is a peer dependency:
+Install [Orilla Player](https://www.npmjs.com/package/@orilla-video/player) from npm with its React 19 peer dependencies.
 
 ```sh
 npm install @orilla-video/player react@^19 react-dom@^19

@@ -42,7 +42,7 @@ Revocation does not remove previously downloaded files. Delete the asset only wh
 
 ## Current scope
 
-The platform covers **video and audio on demand**. It does not include live video, DRM, AI capabilities, or public billing. The SDK and player are built from the repository; do not assume they are published on npm.
+The platform covers **video and audio on demand**. It does not include live video, DRM, AI capabilities, or public billing. The [SDK](/integrations/sdk/) and [player](/player/) are available on npm.
 
 Local playback verification covers Chromium. It does not certify all browsers, physical mobile devices, AirPlay, or Cast.
 
