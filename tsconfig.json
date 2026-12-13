@@ -12,6 +12,5 @@
     "noEmit": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["apps", "packages", "scripts", "tests", "*.ts"],
-  "exclude": ["apps/site", "apps/docs"]
+  "include": ["apps", "packages", "scripts", "tests", "*.ts"]
 }

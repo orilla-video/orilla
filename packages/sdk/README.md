@@ -1,6 +1,6 @@
 # Orilla SDK
 
-The TypeScript client for the Orilla Video API (see `apps/docs/src/content/docs/index.mdx` in the Core source). Import videos, create upload URLs, manage playback access, and query video analytics from your backend.
+The TypeScript client for the [Orilla Video API](https://orilla-docs.orbicloud.app/). Import videos, create upload URLs, manage playback access, and query video analytics from your backend.
 
 Requires **Node.js 22 or later**. Includes TypeScript declarations and uses ES modules.
 
@@ -145,7 +145,7 @@ const iframeURL = client.media.embedURL("SIGNED_PLAYBACK_ID", token);
 
 `expiresIn` is in seconds. Send the playback URLs to your frontend; keep the signing key on the server. Private thumbnails and storyboards need their own tokens, using audiences `t` and `s` respectively.
 
-Use these URLs with [Orilla Player](https://www.npmjs.com/package/@orilla-video/player) or your application's HLS player. See signed playback (see `apps/docs/src/content/docs/seguridad.md` in the Core source) for token setup.
+Use these URLs with [Orilla Player](https://www.npmjs.com/package/@orilla-video/player) or your application's HLS player. See [signed playback](https://orilla-docs.orbicloud.app/security/) for token setup.
 
 ## Verify webhooks
 
@@ -205,11 +205,11 @@ The SDK connects to your Orilla installation. Available operations depend on you
 
 ## Documentation
 
-- First video tutorial (see `apps/docs/src/content/docs/quickstart.mdx` in the Core source)
-- SDK guide (see `apps/docs/src/content/docs/integraciones/sdk.md` in the Core source)
-- API reference (see `apps/docs/src/content/docs/referencia/api.mdx` in the Core source)
-- Uploads (see `apps/docs/src/content/docs/integraciones/subidas.md` in the Core source)
-- Webhooks (see `apps/docs/src/content/docs/integraciones/webhooks.md` in the Core source)
+- [First video tutorial](https://orilla-docs.orbicloud.app/quickstart/)
+- [SDK guide](https://orilla-docs.orbicloud.app/integrations/sdk/)
+- [API reference](https://orilla-docs.orbicloud.app/reference/api/)
+- [Uploads](https://orilla-docs.orbicloud.app/integrations/uploads/)
+- [Webhooks](https://orilla-docs.orbicloud.app/integrations/webhooks/)
 - [Orilla Player](https://www.npmjs.com/package/@orilla-video/player)
 
 ## License

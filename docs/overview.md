@@ -32,4 +32,4 @@ The code sequence shows a condensed SDK excerpt and the recorded HTTP responses 
 
 ## Try it yourself
 
-[Start with an upload](demo.md), [add the two players](course.md#try-it-with-your-own-video) and enable [playback analytics](../apps/docs/src/content/docs/analiticas.md). Play the embeds outside the library and allow time for the history to update. The earlier course walkthrough and this film were recorded in separate runs, so the totals differ slightly.
+[Start with an upload](demo.md), [add the two players](course.md#try-it-with-your-own-video) and enable [playback analytics](https://orilla-docs.orbicloud.app/analytics/). Play the embeds outside the library and allow time for the history to update. The earlier course walkthrough and this film were recorded in separate runs, so the totals differ slightly.

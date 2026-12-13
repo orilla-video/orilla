@@ -11,7 +11,7 @@ test.beforeAll(async () => {
     "-v",
     "error",
     "-i",
-    "apps/site/public/media/flower.mp4",
+    "tests/fixtures/media/flower.mp4",
     "-t",
     "5",
     "-an",
@@ -93,7 +93,7 @@ async function fixture(page: Page, role = "admin") {
     },
   );
   await page.route("**/v1/**", async (route) => {
-    const path = new URL(route.request().url()).pathname;
+    const { origin, pathname: path } = new URL(route.request().url());
     if (path === "/v1/assets")
       return route.fulfill({
         json: {
@@ -118,9 +118,9 @@ async function fixture(page: Page, role = "admin") {
       return route.fulfill({
         json: {
           playbackId: "ui-fixture",
-          url: "http://127.0.0.1:5178/fixture-media/index.m3u8",
-          posterUrl: "http://127.0.0.1:5178/fixture-poster.jpg",
-          embedUrl: "http://127.0.0.1:5178/embed/ui-fixture",
+          url: `${origin}/fixture-media/index.m3u8`,
+          posterUrl: `${origin}/fixture-poster.jpg`,
+          embedUrl: `${origin}/embed/ui-fixture`,
           expiresAt: "2099-01-01T00:00:00Z",
         },
       });
@@ -138,7 +138,7 @@ async function fixture(page: Page, role = "admin") {
   await page.route("**/fixture-poster.jpg", async (route) =>
     route.fulfill({
       contentType: "image/jpeg",
-      body: await readFile("apps/site/public/media/flower-poster.jpg"),
+      body: await readFile("tests/fixtures/media/flower-poster.jpg"),
     }),
   );
   await page.goto("/");
@@ -274,14 +274,7 @@ test("resizing from desktop to mobile closes the navigation before displaying co
   ).toBeVisible();
 });
 
-test("public pages keep working navigation and login preserves its real authentication controls", async ({
-  page,
-}) => {
-  test.skip(
-    process.env.VERIFY_PUBLIC_SITES !== "1",
-    "Enable with running local site and docs previews.",
-  );
-  test.setTimeout(60000);
+test("login preserves its real authentication controls", async ({ page }) => {
   await page.route("**/dashboard/session", (route) =>
     route.fulfill({ status: 401, json: { message: "Sign in." } }),
   );
@@ -294,6 +287,14 @@ test("public pages keep working navigation and login preserves its real authenti
     page.getByRole("link", { name: "Forgot your password?" }),
   ).toHaveAttribute("href", "/forgot-password");
   await capture(page, "login");
+});
+
+test("public pages keep working navigation", async ({ page }) => {
+  test.skip(
+    process.env.VERIFY_PUBLIC_SITES !== "1",
+    "Start the separate site and docs previews to check public navigation.",
+  );
+  test.setTimeout(60000);
   await page.goto("http://127.0.0.1:5180/");
   await expect(page.locator("h1")).toContainText("Your video.");
   await page.getByRole("button", { name: "Play", exact: true }).click();

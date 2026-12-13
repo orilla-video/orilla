@@ -45,7 +45,9 @@
     },
     "/v1/assets/{id}/sharing": {
       "get": {
-        "tags": ["sharing"],
+        "tags": [
+          "sharing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -64,7 +66,9 @@
         }
       },
       "post": {
-        "tags": ["sharing"],
+        "tags": [
+          "sharing"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -97,7 +101,9 @@
     },
     "/v1/assets/{id}/sharing/{playbackId}": {
       "delete": {
-        "tags": ["sharing"],
+        "tags": [
+          "sharing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -128,7 +134,9 @@
     },
     "/v1/assets/{id}/tracks": {
       "get": {
-        "tags": ["tracks"],
+        "tags": [
+          "tracks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -147,7 +155,9 @@
         }
       },
       "post": {
-        "tags": ["tracks"],
+        "tags": [
+          "tracks"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -181,14 +191,24 @@
                   },
                   "type": {
                     "type": "string",
-                    "enum": ["text"]
+                    "enum": [
+                      "text"
+                    ]
                   },
                   "text_type": {
                     "type": "string",
-                    "enum": ["subtitles", "chapters"]
+                    "enum": [
+                      "subtitles",
+                      "chapters"
+                    ]
                   }
                 },
-                "required": ["url", "type", "text_type", "language_code"]
+                "required": [
+                  "url",
+                  "type",
+                  "text_type",
+                  "language_code"
+                ]
               }
             }
           }
@@ -222,7 +242,9 @@
     },
     "/v1/assets/{id}/tracks/{trackId}": {
       "patch": {
-        "tags": ["tracks"],
+        "tags": [
+          "tracks"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -281,7 +303,9 @@
         }
       },
       "delete": {
-        "tags": ["tracks"],
+        "tags": [
+          "tracks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -311,7 +335,9 @@
     },
     "/v1/assets/{id}/audio-tracks": {
       "get": {
-        "tags": ["audio tracks"],
+        "tags": [
+          "audio tracks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -330,7 +356,9 @@
         }
       },
       "post": {
-        "tags": ["audio tracks"],
+        "tags": [
+          "audio tracks"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -338,7 +366,11 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["url", "type", "language_code"],
+                "required": [
+                  "url",
+                  "type",
+                  "language_code"
+                ],
                 "properties": {
                   "url": {
                     "type": "string",
@@ -347,7 +379,9 @@
                   },
                   "type": {
                     "type": "string",
-                    "enum": ["audio"]
+                    "enum": [
+                      "audio"
+                    ]
                   },
                   "language_code": {
                     "type": "string",
@@ -398,7 +432,9 @@
     },
     "/v1/assets/{id}/audio-tracks/{trackId}": {
       "patch": {
-        "tags": ["audio tracks"],
+        "tags": [
+          "audio tracks"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -450,7 +486,9 @@
         }
       },
       "delete": {
-        "tags": ["audio tracks"],
+        "tags": [
+          "audio tracks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -480,7 +518,9 @@
     },
     "/v1/assets/{id}/audio-uploads": {
       "post": {
-        "tags": ["audio tracks"],
+        "tags": [
+          "audio tracks"
+        ],
         "description": "Owned audio file reservation; not a public Mux endpoint.",
         "requestBody": {
           "required": true,
@@ -564,7 +604,9 @@
     },
     "/video/v1/assets/{id}/audio-uploads": {
       "post": {
-        "tags": ["audio tracks"],
+        "tags": [
+          "audio tracks"
+        ],
         "description": "Owned audio file reservation; not a public Mux endpoint.",
         "requestBody": {
           "required": true,
@@ -648,7 +690,9 @@
     },
     "/v1/assets/{id}/text-uploads": {
       "post": {
-        "tags": ["Text uploads"],
+        "tags": [
+          "Text uploads"
+        ],
         "description": "Owned local SRT/WebVTT file reservation, at most5MiB. Requires a ready parent; processing starts after verified multipart completion. Not a public Mux endpoint.",
         "requestBody": {
           "required": true,
@@ -704,7 +748,10 @@
                   },
                   "text_type": {
                     "type": "string",
-                    "enum": ["subtitles", "chapters"]
+                    "enum": [
+                      "subtitles",
+                      "chapters"
+                    ]
                   }
                 }
               }
@@ -745,7 +792,9 @@
     },
     "/video/v1/assets/{id}/text-uploads": {
       "post": {
-        "tags": ["Text uploads"],
+        "tags": [
+          "Text uploads"
+        ],
         "description": "Owned local SRT/WebVTT file reservation, at most5MiB. Requires a ready parent; processing starts after verified multipart completion. Not a public Mux endpoint.",
         "requestBody": {
           "required": true,
@@ -801,7 +850,10 @@
                   },
                   "text_type": {
                     "type": "string",
-                    "enum": ["subtitles", "chapters"]
+                    "enum": [
+                      "subtitles",
+                      "chapters"
+                    ]
                   }
                 }
               }
@@ -842,7 +894,9 @@
     },
     "/v1/uploads": {
       "post": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -850,11 +904,20 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["filename", "sizeBytes", "contentType", "title"],
+                "required": [
+                  "filename",
+                  "sizeBytes",
+                  "contentType",
+                  "title"
+                ],
                 "properties": {
                   "max_resolution_tier": {
                     "type": "string",
-                    "enum": ["1080p", "1440p", "2160p"]
+                    "enum": [
+                      "1080p",
+                      "1440p",
+                      "2160p"
+                    ]
                   },
                   "test": {
                     "type": "boolean"
@@ -868,7 +931,10 @@
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["url", "overlay_settings"],
+                      "required": [
+                        "url",
+                        "overlay_settings"
+                      ],
                       "properties": {
                         "url": {
                           "type": "string",
@@ -889,11 +955,19 @@
                             },
                             "horizontal_align": {
                               "type": "string",
-                              "enum": ["left", "center", "right"]
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
                             },
                             "vertical_align": {
                               "type": "string",
-                              "enum": ["top", "middle", "bottom"]
+                              "enum": [
+                                "top",
+                                "middle",
+                                "bottom"
+                              ]
                             },
                             "horizontal_margin": {
                               "type": "string",
@@ -945,7 +1019,9 @@
     },
     "/v1/uploads/{id}": {
       "get": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -969,7 +1045,9 @@
         }
       },
       "delete": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -995,7 +1073,9 @@
     },
     "/v1/uploads/{id}/sign": {
       "post": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1003,11 +1083,19 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["method", "key"],
+                "required": [
+                  "method",
+                  "key"
+                ],
                 "properties": {
                   "method": {
                     "type": "string",
-                    "enum": ["POST", "PUT", "GET", "DELETE"]
+                    "enum": [
+                      "POST",
+                      "PUT",
+                      "GET",
+                      "DELETE"
+                    ]
                   },
                   "key": {
                     "type": "string"
@@ -1050,7 +1138,9 @@
     },
     "/v1/uploads/{id}/prepare": {
       "post": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1076,7 +1166,9 @@
     },
     "/v1/uploads/{id}/complete": {
       "post": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1102,7 +1194,9 @@
     },
     "/video/v1/track-uploads/{id}": {
       "get": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1126,7 +1220,9 @@
         }
       },
       "delete": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1152,7 +1248,9 @@
     },
     "/video/v1/track-uploads/{id}/sign": {
       "post": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1160,11 +1258,19 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["method", "key"],
+                "required": [
+                  "method",
+                  "key"
+                ],
                 "properties": {
                   "method": {
                     "type": "string",
-                    "enum": ["POST", "PUT", "GET", "DELETE"]
+                    "enum": [
+                      "POST",
+                      "PUT",
+                      "GET",
+                      "DELETE"
+                    ]
                   },
                   "key": {
                     "type": "string"
@@ -1207,7 +1313,9 @@
     },
     "/video/v1/track-uploads/{id}/prepare": {
       "post": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1233,7 +1341,9 @@
     },
     "/video/v1/track-uploads/{id}/complete": {
       "post": {
-        "tags": ["uploads"],
+        "tags": [
+          "uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1259,7 +1369,9 @@
     },
     "/v1/assets/{id}/renditions": {
       "get": {
-        "tags": ["downloads"],
+        "tags": [
+          "downloads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1278,7 +1390,9 @@
         }
       },
       "post": {
-        "tags": ["downloads"],
+        "tags": [
+          "downloads"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1286,7 +1400,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["resolution"],
+                "required": [
+                  "resolution"
+                ],
                 "properties": {
                   "resolution": {
                     "type": "string",
@@ -1328,7 +1444,9 @@
     },
     "/v1/assets/{id}/renditions/{renditionId}": {
       "delete": {
-        "tags": ["downloads"],
+        "tags": [
+          "downloads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1358,7 +1476,9 @@
     },
     "/v1/assets/{id}/renditions/{renditionId}/retry": {
       "post": {
-        "tags": ["downloads"],
+        "tags": [
+          "downloads"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1400,7 +1520,9 @@
     },
     "/v1/assets/{id}/renditions/{renditionId}/download": {
       "get": {
-        "tags": ["downloads"],
+        "tags": [
+          "downloads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1430,19 +1552,26 @@
     },
     "/video/v1/assets/{id}/master-access": {
       "put": {
-        "tags": ["master"],
+        "tags": [
+          "master"
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["master_access"],
+                "required": [
+                  "master_access"
+                ],
                 "additionalProperties": false,
                 "properties": {
                   "master_access": {
                     "type": "string",
-                    "enum": ["temporary", "none"]
+                    "enum": [
+                      "temporary",
+                      "none"
+                    ]
                   }
                 }
               }
@@ -1474,19 +1603,26 @@
     },
     "/v1/assets/{id}/master-access": {
       "put": {
-        "tags": ["master"],
+        "tags": [
+          "master"
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["master_access"],
+                "required": [
+                  "master_access"
+                ],
                 "additionalProperties": false,
                 "properties": {
                   "master_access": {
                     "type": "string",
-                    "enum": ["temporary", "none"]
+                    "enum": [
+                      "temporary",
+                      "none"
+                    ]
                   }
                 }
               }
@@ -1511,7 +1647,9 @@
         }
       },
       "get": {
-        "tags": ["master"],
+        "tags": [
+          "master"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1532,7 +1670,9 @@
     },
     "/v1/assets/{id}/clips": {
       "post": {
-        "tags": ["assets"],
+        "tags": [
+          "assets"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1540,7 +1680,11 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["title", "start_time", "end_time"],
+                "required": [
+                  "title",
+                  "start_time",
+                  "end_time"
+                ],
                 "properties": {
                   "title": {
                     "type": "string",
@@ -1590,7 +1734,9 @@
     },
     "/v1/assets/import": {
       "post": {
-        "tags": ["assets"],
+        "tags": [
+          "assets"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1598,11 +1744,17 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["url"],
+                "required": [
+                  "url"
+                ],
                 "properties": {
                   "max_resolution_tier": {
                     "type": "string",
-                    "enum": ["1080p", "1440p", "2160p"]
+                    "enum": [
+                      "1080p",
+                      "1440p",
+                      "2160p"
+                    ]
                   },
                   "test": {
                     "type": "boolean"
@@ -1616,7 +1768,10 @@
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["url", "overlay_settings"],
+                      "required": [
+                        "url",
+                        "overlay_settings"
+                      ],
                       "properties": {
                         "url": {
                           "type": "string",
@@ -1637,11 +1792,19 @@
                             },
                             "horizontal_align": {
                               "type": "string",
-                              "enum": ["left", "center", "right"]
+                              "enum": [
+                                "left",
+                                "center",
+                                "right"
+                              ]
                             },
                             "vertical_align": {
                               "type": "string",
-                              "enum": ["top", "middle", "bottom"]
+                              "enum": [
+                                "top",
+                                "middle",
+                                "bottom"
+                              ]
                             },
                             "horizontal_margin": {
                               "type": "string",
@@ -1694,7 +1857,9 @@
     },
     "/v1/assets/{id}": {
       "patch": {
-        "tags": ["assets"],
+        "tags": [
+          "assets"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1752,7 +1917,9 @@
         }
       },
       "get": {
-        "tags": ["assets"],
+        "tags": [
+          "assets"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1771,7 +1938,9 @@
         }
       },
       "delete": {
-        "tags": ["assets"],
+        "tags": [
+          "assets"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1792,7 +1961,9 @@
     },
     "/v1/assets/{id}/thumbnail-time": {
       "delete": {
-        "tags": ["assets"],
+        "tags": [
+          "assets"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1813,7 +1984,9 @@
     },
     "/v1/assets": {
       "get": {
-        "tags": ["assets"],
+        "tags": [
+          "assets"
+        ],
         "parameters": [
           {
             "schema": {
@@ -1845,7 +2018,9 @@
     },
     "/v1/assets/{id}/playback": {
       "post": {
-        "tags": ["playback"],
+        "tags": [
+          "playback"
+        ],
         "description": "Issue an expiring native playback grant. Optional JSON numeric asset_start_time / asset_end_time select an instant segment-based clip.",
         "parameters": [
           {
@@ -1867,7 +2042,9 @@
     },
     "/video/v1/assets/{id}/tracks": {
       "post": {
-        "tags": ["Compatible Tracks"],
+        "tags": [
+          "Compatible Tracks"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1903,19 +2080,33 @@
                       },
                       "type": {
                         "type": "string",
-                        "enum": ["text"]
+                        "enum": [
+                          "text"
+                        ]
                       },
                       "text_type": {
                         "type": "string",
-                        "enum": ["subtitles", "chapters"]
+                        "enum": [
+                          "subtitles",
+                          "chapters"
+                        ]
                       }
                     },
-                    "required": ["url", "type", "text_type", "language_code"]
+                    "required": [
+                      "url",
+                      "type",
+                      "text_type",
+                      "language_code"
+                    ]
                   },
                   {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["url", "type", "language_code"],
+                    "required": [
+                      "url",
+                      "type",
+                      "language_code"
+                    ],
                     "properties": {
                       "url": {
                         "type": "string",
@@ -1924,7 +2115,9 @@
                       },
                       "type": {
                         "type": "string",
-                        "enum": ["audio"]
+                        "enum": [
+                          "audio"
+                        ]
                       },
                       "language_code": {
                         "type": "string",
@@ -1973,7 +2166,9 @@
     },
     "/video/v1/assets/{id}/tracks/{trackId}": {
       "patch": {
-        "tags": ["Compatible Tracks"],
+        "tags": [
+          "Compatible Tracks"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2037,7 +2232,9 @@
         }
       },
       "delete": {
-        "tags": ["Compatible Tracks"],
+        "tags": [
+          "Compatible Tracks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -2072,7 +2269,9 @@
     },
     "/video/v1/assets/{id}/static-renditions": {
       "post": {
-        "tags": ["Compatible Video"],
+        "tags": [
+          "Compatible Video"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2080,7 +2279,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["resolution"],
+                "required": [
+                  "resolution"
+                ],
                 "properties": {
                   "resolution": {
                     "type": "string",
@@ -2131,7 +2332,9 @@
     },
     "/video/v1/assets/{id}/static-renditions/{renditionId}": {
       "delete": {
-        "tags": ["Compatible Video"],
+        "tags": [
+          "Compatible Video"
+        ],
         "parameters": [
           {
             "schema": {
@@ -2166,7 +2369,9 @@
     },
     "/video/v1/assets/{id}/mp4-support": {
       "put": {
-        "tags": ["Compatible Video"],
+        "tags": [
+          "Compatible Video"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2174,7 +2379,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["mp4_support"],
+                "required": [
+                  "mp4_support"
+                ],
                 "properties": {
                   "mp4_support": {
                     "type": "string",
@@ -2217,7 +2424,9 @@
     },
     "/video/v1/playback-restrictions": {
       "post": {
-        "tags": ["Compatible Playback Restrictions"],
+        "tags": [
+          "Compatible Playback Restrictions"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2227,17 +2436,23 @@
                 "additionalProperties": false,
                 "anyOf": [
                   {
-                    "required": ["referrer"]
+                    "required": [
+                      "referrer"
+                    ]
                   },
                   {
-                    "required": ["user_agent"]
+                    "required": [
+                      "user_agent"
+                    ]
                   }
                 ],
                 "properties": {
                   "referrer": {
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["allowed_domains"],
+                    "required": [
+                      "allowed_domains"
+                    ],
                     "properties": {
                       "allowed_domains": {
                         "type": "array",
@@ -2282,7 +2497,9 @@
         }
       },
       "get": {
-        "tags": ["Compatible Playback Restrictions"],
+        "tags": [
+          "Compatible Playback Restrictions"
+        ],
         "parameters": [
           {
             "schema": {
@@ -2321,7 +2538,9 @@
     },
     "/video/v1/playback-restrictions/{id}": {
       "get": {
-        "tags": ["Compatible Playback Restrictions"],
+        "tags": [
+          "Compatible Playback Restrictions"
+        ],
         "parameters": [
           {
             "schema": {
@@ -2346,7 +2565,9 @@
         }
       },
       "delete": {
-        "tags": ["Compatible Playback Restrictions"],
+        "tags": [
+          "Compatible Playback Restrictions"
+        ],
         "parameters": [
           {
             "schema": {
@@ -2373,7 +2594,9 @@
     },
     "/video/v1/playback-restrictions/{id}/referrer": {
       "put": {
-        "tags": ["Compatible Playback Restrictions"],
+        "tags": [
+          "Compatible Playback Restrictions"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2381,7 +2604,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["allowed_domains"],
+                "required": [
+                  "allowed_domains"
+                ],
                 "properties": {
                   "allowed_domains": {
                     "type": "array",
@@ -2426,7 +2651,9 @@
     },
     "/video/v1/playback-restrictions/{id}/user_agent": {
       "put": {
-        "tags": ["Compatible Playback Restrictions"],
+        "tags": [
+          "Compatible Playback Restrictions"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2476,7 +2703,9 @@
     },
     "/video/v1/assets": {
       "post": {
-        "tags": ["Compatible Video"],
+        "tags": [
+          "Compatible Video"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2503,11 +2732,18 @@
                   },
                   "master_access": {
                     "type": "string",
-                    "enum": ["none", "temporary"]
+                    "enum": [
+                      "none",
+                      "temporary"
+                    ]
                   },
                   "max_resolution_tier": {
                     "type": "string",
-                    "enum": ["1080p", "1440p", "2160p"]
+                    "enum": [
+                      "1080p",
+                      "1440p",
+                      "2160p"
+                    ]
                   },
                   "inputs": {
                     "type": "array",
@@ -2517,7 +2753,10 @@
                         {
                           "type": "object",
                           "additionalProperties": false,
-                          "required": ["url", "overlay_settings"],
+                          "required": [
+                            "url",
+                            "overlay_settings"
+                          ],
                           "properties": {
                             "url": {
                               "type": "string",
@@ -2538,11 +2777,19 @@
                                 },
                                 "horizontal_align": {
                                   "type": "string",
-                                  "enum": ["left", "center", "right"]
+                                  "enum": [
+                                    "left",
+                                    "center",
+                                    "right"
+                                  ]
                                 },
                                 "vertical_align": {
                                   "type": "string",
-                                  "enum": ["top", "middle", "bottom"]
+                                  "enum": [
+                                    "top",
+                                    "middle",
+                                    "bottom"
+                                  ]
                                 },
                                 "horizontal_margin": {
                                   "type": "string",
@@ -2589,11 +2836,16 @@
                             },
                             "type": {
                               "type": "string",
-                              "enum": ["text"]
+                              "enum": [
+                                "text"
+                              ]
                             },
                             "text_type": {
                               "type": "string",
-                              "enum": ["subtitles", "chapters"]
+                              "enum": [
+                                "subtitles",
+                                "chapters"
+                              ]
                             }
                           },
                           "required": [
@@ -2606,7 +2858,9 @@
                         {
                           "type": "object",
                           "additionalProperties": false,
-                          "required": ["url"],
+                          "required": [
+                            "url"
+                          ],
                           "properties": {
                             "url": {
                               "type": "string",
@@ -2615,7 +2869,10 @@
                             },
                             "type": {
                               "type": "string",
-                              "enum": ["video", "audio"]
+                              "enum": [
+                                "video",
+                                "audio"
+                              ]
                             },
                             "start_time": {
                               "type": "number",
@@ -2647,7 +2904,9 @@
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["resolution"],
+                      "required": [
+                        "resolution"
+                      ],
                       "properties": {
                         "resolution": {
                           "type": "string",
@@ -2675,7 +2934,10 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": ["public", "signed"]
+                        "enum": [
+                          "public",
+                          "signed"
+                        ]
                       },
                       {
                         "type": "array",
@@ -2683,7 +2945,10 @@
                         "uniqueItems": true,
                         "items": {
                           "type": "string",
-                          "enum": ["public", "signed"]
+                          "enum": [
+                            "public",
+                            "signed"
+                          ]
                         }
                       }
                     ]
@@ -2718,7 +2983,10 @@
                         {
                           "type": "object",
                           "additionalProperties": false,
-                          "required": ["url", "overlay_settings"],
+                          "required": [
+                            "url",
+                            "overlay_settings"
+                          ],
                           "properties": {
                             "url": {
                               "type": "string",
@@ -2739,11 +3007,19 @@
                                 },
                                 "horizontal_align": {
                                   "type": "string",
-                                  "enum": ["left", "center", "right"]
+                                  "enum": [
+                                    "left",
+                                    "center",
+                                    "right"
+                                  ]
                                 },
                                 "vertical_align": {
                                   "type": "string",
-                                  "enum": ["top", "middle", "bottom"]
+                                  "enum": [
+                                    "top",
+                                    "middle",
+                                    "bottom"
+                                  ]
                                 },
                                 "horizontal_margin": {
                                   "type": "string",
@@ -2790,11 +3066,16 @@
                             },
                             "type": {
                               "type": "string",
-                              "enum": ["text"]
+                              "enum": [
+                                "text"
+                              ]
                             },
                             "text_type": {
                               "type": "string",
-                              "enum": ["subtitles", "chapters"]
+                              "enum": [
+                                "subtitles",
+                                "chapters"
+                              ]
                             }
                           },
                           "required": [
@@ -2807,7 +3088,9 @@
                         {
                           "type": "object",
                           "additionalProperties": false,
-                          "required": ["url"],
+                          "required": [
+                            "url"
+                          ],
                           "properties": {
                             "url": {
                               "type": "string",
@@ -2816,7 +3099,10 @@
                             },
                             "type": {
                               "type": "string",
-                              "enum": ["video", "audio"]
+                              "enum": [
+                                "video",
+                                "audio"
+                              ]
                             },
                             "start_time": {
                               "type": "number",
@@ -2845,10 +3131,14 @@
                 },
                 "oneOf": [
                   {
-                    "required": ["inputs"]
+                    "required": [
+                      "inputs"
+                    ]
                   },
                   {
-                    "required": ["input"]
+                    "required": [
+                      "input"
+                    ]
                   }
                 ]
               }
@@ -2867,7 +3157,9 @@
         }
       },
       "get": {
-        "tags": ["Compatible Video"],
+        "tags": [
+          "Compatible Video"
+        ],
         "parameters": [
           {
             "schema": {
@@ -2906,7 +3198,9 @@
     },
     "/video/v1/assets/{id}": {
       "get": {
-        "tags": ["Compatible Video"],
+        "tags": [
+          "Compatible Video"
+        ],
         "parameters": [
           {
             "schema": {
@@ -2930,7 +3224,9 @@
         }
       },
       "patch": {
-        "tags": ["Compatible Video"],
+        "tags": [
+          "Compatible Video"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2993,7 +3289,9 @@
         }
       },
       "delete": {
-        "tags": ["Compatible Video"],
+        "tags": [
+          "Compatible Video"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3019,7 +3317,9 @@
     },
     "/video/v1/assets/{id}/thumbnail-time": {
       "delete": {
-        "tags": ["Compatible Video"],
+        "tags": [
+          "Compatible Video"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3045,7 +3345,9 @@
     },
     "/video/v1/assets/{id}/playback-ids": {
       "post": {
-        "tags": ["Compatible Playback"],
+        "tags": [
+          "Compatible Playback"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -3053,11 +3355,16 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["policy"],
+                "required": [
+                  "policy"
+                ],
                 "properties": {
                   "policy": {
                     "type": "string",
-                    "enum": ["public", "signed"]
+                    "enum": [
+                      "public",
+                      "signed"
+                    ]
                   }
                 }
               }
@@ -3089,7 +3396,9 @@
     },
     "/video/v1/assets/{id}/playback-ids/{playbackId}": {
       "get": {
-        "tags": ["Compatible Playback"],
+        "tags": [
+          "Compatible Playback"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3123,7 +3432,9 @@
         }
       },
       "delete": {
-        "tags": ["Compatible Playback"],
+        "tags": [
+          "Compatible Playback"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3159,7 +3470,9 @@
     },
     "/video/v1/playback-ids/{id}": {
       "get": {
-        "tags": ["Compatible Playback"],
+        "tags": [
+          "Compatible Playback"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3186,7 +3499,9 @@
     },
     "/video/v1/uploads": {
       "post": {
-        "tags": ["Compatible Uploads"],
+        "tags": [
+          "Compatible Uploads"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -3194,7 +3509,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["cors_origin"],
+                "required": [
+                  "cors_origin"
+                ],
                 "properties": {
                   "cors_origin": {
                     "type": "string",
@@ -3228,11 +3545,18 @@
                       },
                       "master_access": {
                         "type": "string",
-                        "enum": ["none", "temporary"]
+                        "enum": [
+                          "none",
+                          "temporary"
+                        ]
                       },
                       "max_resolution_tier": {
                         "type": "string",
-                        "enum": ["1080p", "1440p", "2160p"]
+                        "enum": [
+                          "1080p",
+                          "1440p",
+                          "2160p"
+                        ]
                       },
                       "inputs": {
                         "type": "array",
@@ -3241,7 +3565,10 @@
                             {
                               "type": "object",
                               "additionalProperties": false,
-                              "required": ["url", "overlay_settings"],
+                              "required": [
+                                "url",
+                                "overlay_settings"
+                              ],
                               "properties": {
                                 "url": {
                                   "type": "string",
@@ -3262,11 +3589,19 @@
                                     },
                                     "horizontal_align": {
                                       "type": "string",
-                                      "enum": ["left", "center", "right"]
+                                      "enum": [
+                                        "left",
+                                        "center",
+                                        "right"
+                                      ]
                                     },
                                     "vertical_align": {
                                       "type": "string",
-                                      "enum": ["top", "middle", "bottom"]
+                                      "enum": [
+                                        "top",
+                                        "middle",
+                                        "bottom"
+                                      ]
                                     },
                                     "horizontal_margin": {
                                       "type": "string",
@@ -3313,11 +3648,16 @@
                                 },
                                 "type": {
                                   "type": "string",
-                                  "enum": ["text"]
+                                  "enum": [
+                                    "text"
+                                  ]
                                 },
                                 "text_type": {
                                   "type": "string",
-                                  "enum": ["subtitles", "chapters"]
+                                  "enum": [
+                                    "subtitles",
+                                    "chapters"
+                                  ]
                                 }
                               },
                               "required": [
@@ -3353,7 +3693,9 @@
                         "items": {
                           "type": "object",
                           "additionalProperties": false,
-                          "required": ["resolution"],
+                          "required": [
+                            "resolution"
+                          ],
                           "properties": {
                             "resolution": {
                               "type": "string",
@@ -3381,7 +3723,10 @@
                         "anyOf": [
                           {
                             "type": "string",
-                            "enum": ["public", "signed"]
+                            "enum": [
+                              "public",
+                              "signed"
+                            ]
                           },
                           {
                             "type": "array",
@@ -3389,7 +3734,10 @@
                             "uniqueItems": true,
                             "items": {
                               "type": "string",
-                              "enum": ["public", "signed"]
+                              "enum": [
+                                "public",
+                                "signed"
+                              ]
                             }
                           }
                         ]
@@ -3435,7 +3783,9 @@
         }
       },
       "get": {
-        "tags": ["Compatible Uploads"],
+        "tags": [
+          "Compatible Uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3474,7 +3824,9 @@
     },
     "/video/v1/uploads/{id}": {
       "get": {
-        "tags": ["Compatible Uploads"],
+        "tags": [
+          "Compatible Uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3500,7 +3852,9 @@
     },
     "/video/v1/uploads/{id}/cancel": {
       "put": {
-        "tags": ["Compatible Uploads"],
+        "tags": [
+          "Compatible Uploads"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3526,7 +3880,9 @@
     },
     "/system/v1/signing-keys": {
       "post": {
-        "tags": ["Compatible Signing"],
+        "tags": [
+          "Compatible Signing"
+        ],
         "security": [
           {
             "muxToken": []
@@ -3539,7 +3895,9 @@
         }
       },
       "get": {
-        "tags": ["Compatible Signing"],
+        "tags": [
+          "Compatible Signing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3578,7 +3936,9 @@
     },
     "/system/v1/signing-keys/{id}": {
       "get": {
-        "tags": ["Compatible Signing"],
+        "tags": [
+          "Compatible Signing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3603,7 +3963,9 @@
         }
       },
       "delete": {
-        "tags": ["Compatible Signing"],
+        "tags": [
+          "Compatible Signing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3630,7 +3992,9 @@
     },
     "/video/v1/signing-keys": {
       "post": {
-        "tags": ["Compatible Signing"],
+        "tags": [
+          "Compatible Signing"
+        ],
         "deprecated": true,
         "security": [
           {
@@ -3644,7 +4008,9 @@
         }
       },
       "get": {
-        "tags": ["Compatible Signing"],
+        "tags": [
+          "Compatible Signing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3684,7 +4050,9 @@
     },
     "/video/v1/signing-keys/{id}": {
       "get": {
-        "tags": ["Compatible Signing"],
+        "tags": [
+          "Compatible Signing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3710,7 +4078,9 @@
         }
       },
       "delete": {
-        "tags": ["Compatible Signing"],
+        "tags": [
+          "Compatible Signing"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3738,7 +4108,9 @@
     },
     "/system/v1/whoami": {
       "get": {
-        "tags": ["Compatible System"],
+        "tags": [
+          "Compatible System"
+        ],
         "security": [
           {
             "muxToken": []
@@ -3753,7 +4125,9 @@
     },
     "/video/v1/assets/{id}/input-info": {
       "get": {
-        "tags": ["Compatible Video"],
+        "tags": [
+          "Compatible Video"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3779,7 +4153,9 @@
     },
     "/system/v1/webhooks": {
       "post": {
-        "tags": ["Compatible Webhooks"],
+        "tags": [
+          "Compatible Webhooks"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -3787,7 +4163,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["address"],
+                "required": [
+                  "address"
+                ],
                 "properties": {
                   "address": {
                     "type": "string",
@@ -3810,7 +4188,9 @@
         }
       },
       "get": {
-        "tags": ["Compatible Webhooks"],
+        "tags": [
+          "Compatible Webhooks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3849,7 +4229,9 @@
     },
     "/system/v1/webhooks/{id}": {
       "get": {
-        "tags": ["Compatible Webhooks"],
+        "tags": [
+          "Compatible Webhooks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3874,7 +4256,9 @@
         }
       },
       "patch": {
-        "tags": ["Compatible Webhooks"],
+        "tags": [
+          "Compatible Webhooks"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -3920,7 +4304,9 @@
         }
       },
       "delete": {
-        "tags": ["Compatible Webhooks"],
+        "tags": [
+          "Compatible Webhooks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -3947,7 +4333,9 @@
     },
     "/video/v1/delivery-usage": {
       "get": {
-        "tags": ["Delivery Usage"],
+        "tags": [
+          "Delivery Usage"
+        ],
         "description": "Observed full-media seconds. Unknown duration/resolution and incomplete responses are reported as coverage, not zero. Default window13to12hours ago; an explicit timeframe can query recent data.",
         "parameters": [
           {
@@ -4017,9 +4405,20 @@
         }
       }
     },
+    "/dashboard/capabilities": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/dashboard/login": {
       "post": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4027,7 +4426,10 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["email", "password"],
+                "required": [
+                  "email",
+                  "password"
+                ],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -4052,11 +4454,18 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["user", "csrf"],
+                  "required": [
+                    "user",
+                    "csrf"
+                  ],
                   "properties": {
                     "user": {
                       "type": "object",
-                      "required": ["id", "email", "name"],
+                      "required": [
+                        "id",
+                        "email",
+                        "name"
+                      ],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -4083,11 +4492,17 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["mfa_required", "challenge", "expires_at"],
+                  "required": [
+                    "mfa_required",
+                    "challenge",
+                    "expires_at"
+                  ],
                   "properties": {
                     "mfa_required": {
                       "type": "boolean",
-                      "enum": [true]
+                      "enum": [
+                        true
+                      ]
                     },
                     "challenge": {
                       "type": "string"
@@ -4105,7 +4520,9 @@
     },
     "/dashboard/session": {
       "get": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "security": [],
         "responses": {
           "200": {
@@ -4116,7 +4533,9 @@
     },
     "/dashboard/logout": {
       "post": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "security": [],
         "responses": {
           "200": {
@@ -4127,7 +4546,9 @@
     },
     "/dashboard/password": {
       "post": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4135,7 +4556,10 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["currentPassword", "newPassword"],
+                "required": [
+                  "currentPassword",
+                  "newPassword"
+                ],
                 "properties": {
                   "currentPassword": {
                     "type": "string",
@@ -4160,7 +4584,9 @@
     },
     "/dashboard/password-recovery": {
       "get": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "security": [],
         "responses": {
           "200": {
@@ -4169,7 +4595,9 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["available"],
+                  "required": [
+                    "available"
+                  ],
                   "properties": {
                     "available": {
                       "type": "boolean"
@@ -4182,7 +4610,9 @@
         }
       },
       "post": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4190,7 +4620,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["email"],
+                "required": [
+                  "email"
+                ],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -4211,11 +4643,15 @@
                 "schema": {
                   "description": "Request accepted without revealing whether the account exists.",
                   "type": "object",
-                  "required": ["accepted"],
+                  "required": [
+                    "accepted"
+                  ],
                   "properties": {
                     "accepted": {
                       "type": "boolean",
-                      "enum": [true]
+                      "enum": [
+                        true
+                      ]
                     }
                   }
                 }
@@ -4227,7 +4663,9 @@
     },
     "/dashboard/password-recovery/reset": {
       "post": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4235,7 +4673,10 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["token", "newPassword"],
+                "required": [
+                  "token",
+                  "newPassword"
+                ],
                 "properties": {
                   "token": {
                     "type": "string",
@@ -4261,7 +4702,9 @@
     },
     "/dashboard/mfa": {
       "get": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "security": [
           {
             "dashboardSession": []
@@ -4297,7 +4740,9 @@
         }
       },
       "delete": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4305,7 +4750,10 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["password", "code"],
+                "required": [
+                  "password",
+                  "code"
+                ],
                 "properties": {
                   "password": {
                     "type": "string",
@@ -4334,7 +4782,9 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["csrf"],
+                  "required": [
+                    "csrf"
+                  ],
                   "properties": {
                     "csrf": {
                       "type": "string"
@@ -4349,7 +4799,9 @@
     },
     "/dashboard/mfa/enrollment": {
       "post": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4357,7 +4809,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["password"],
+                "required": [
+                  "password"
+                ],
                 "properties": {
                   "password": {
                     "type": "string",
@@ -4414,7 +4868,9 @@
     },
     "/dashboard/mfa/enrollment/{id}": {
       "delete": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "parameters": [
           {
             "schema": {
@@ -4440,7 +4896,9 @@
     },
     "/dashboard/mfa/enrollment/confirm": {
       "post": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4448,7 +4906,10 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["id", "code"],
+                "required": [
+                  "id",
+                  "code"
+                ],
                 "properties": {
                   "id": {
                     "type": "string",
@@ -4476,7 +4937,10 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["csrf", "recovery_codes"],
+                  "required": [
+                    "csrf",
+                    "recovery_codes"
+                  ],
                   "properties": {
                     "csrf": {
                       "type": "string"
@@ -4497,7 +4961,9 @@
     },
     "/dashboard/mfa/recovery-codes": {
       "post": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4505,7 +4971,10 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["password", "code"],
+                "required": [
+                  "password",
+                  "code"
+                ],
                 "properties": {
                   "password": {
                     "type": "string",
@@ -4534,7 +5003,10 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["csrf", "recovery_codes"],
+                  "required": [
+                    "csrf",
+                    "recovery_codes"
+                  ],
                   "properties": {
                     "csrf": {
                       "type": "string"
@@ -4555,7 +5027,9 @@
     },
     "/dashboard/login/mfa": {
       "post": {
-        "tags": ["Dashboard"],
+        "tags": [
+          "Dashboard"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4563,7 +5037,10 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["challenge", "code"],
+                "required": [
+                  "challenge",
+                  "code"
+                ],
                 "properties": {
                   "challenge": {
                     "type": "string",
@@ -4587,11 +5064,18 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["user", "csrf"],
+                  "required": [
+                    "user",
+                    "csrf"
+                  ],
                   "properties": {
                     "user": {
                       "type": "object",
-                      "required": ["id", "email", "name"],
+                      "required": [
+                        "id",
+                        "email",
+                        "name"
+                      ],
                       "properties": {
                         "id": {
                           "type": "string"
@@ -4617,7 +5101,9 @@
     },
     "/dashboard/environments/{environmentId}/analytics-presets": {
       "get": {
-        "tags": ["dashboard"],
+        "tags": [
+          "dashboard"
+        ],
         "description": "Panel session only. Mutations require an allowed Origin and X-CSRF-Token.",
         "security": [
           {
@@ -4641,7 +5127,9 @@
         }
       },
       "post": {
-        "tags": ["dashboard"],
+        "tags": [
+          "dashboard"
+        ],
         "description": "Panel session only. Mutations require an allowed Origin and X-CSRF-Token.",
         "security": [
           {
@@ -4667,7 +5155,9 @@
     },
     "/dashboard/environments/{environmentId}/analytics-presets/{id}": {
       "put": {
-        "tags": ["dashboard"],
+        "tags": [
+          "dashboard"
+        ],
         "description": "Panel session only. Mutations require an allowed Origin and X-CSRF-Token.",
         "security": [
           {
@@ -4699,7 +5189,9 @@
         }
       },
       "delete": {
-        "tags": ["dashboard"],
+        "tags": [
+          "dashboard"
+        ],
         "description": "Panel session only. Mutations require an allowed Origin and X-CSRF-Token.",
         "security": [
           {
@@ -4733,7 +5225,9 @@
     },
     "/dashboard/environments/{environmentId}/analytics-preferences": {
       "put": {
-        "tags": ["dashboard"],
+        "tags": [
+          "dashboard"
+        ],
         "description": "Panel session only. Mutations require an allowed Origin and X-CSRF-Token.",
         "security": [
           {
@@ -4773,7 +5267,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["name"],
+                "required": [
+                  "name"
+                ],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -4802,7 +5298,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["name"],
+                "required": [
+                  "name"
+                ],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -4812,7 +5310,10 @@
                   },
                   "type": {
                     "type": "string",
-                    "enum": ["production", "development"]
+                    "enum": [
+                      "production",
+                      "development"
+                    ]
                   }
                 }
               }
@@ -4933,7 +5434,10 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["name", "scopes"],
+                "required": [
+                  "name",
+                  "scopes"
+                ],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -5008,7 +5512,9 @@
     },
     "/dashboard/environments/{environmentId}/webhooks": {
       "post": {
-        "tags": ["Compatible Webhooks"],
+        "tags": [
+          "Compatible Webhooks"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -5016,7 +5522,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["address"],
+                "required": [
+                  "address"
+                ],
                 "properties": {
                   "address": {
                     "type": "string",
@@ -5044,7 +5552,9 @@
         }
       },
       "get": {
-        "tags": ["Compatible Webhooks"],
+        "tags": [
+          "Compatible Webhooks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -5086,7 +5596,9 @@
     },
     "/dashboard/environments/{environmentId}/webhooks/{id}": {
       "get": {
-        "tags": ["Compatible Webhooks"],
+        "tags": [
+          "Compatible Webhooks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -5106,7 +5618,9 @@
         }
       },
       "patch": {
-        "tags": ["Compatible Webhooks"],
+        "tags": [
+          "Compatible Webhooks"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -5147,7 +5661,9 @@
         }
       },
       "delete": {
-        "tags": ["Compatible Webhooks"],
+        "tags": [
+          "Compatible Webhooks"
+        ],
         "parameters": [
           {
             "schema": {
@@ -5260,7 +5776,10 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["email", "role"],
+                "required": [
+                  "email",
+                  "role"
+                ],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -5269,7 +5788,11 @@
                   },
                   "role": {
                     "type": "string",
-                    "enum": ["admin", "member", "viewer"]
+                    "enum": [
+                      "admin",
+                      "member",
+                      "viewer"
+                    ]
                   }
                 }
               }
@@ -5346,7 +5869,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["token"],
+                "required": [
+                  "token"
+                ],
                 "properties": {
                   "token": {
                     "type": "string",
@@ -5374,7 +5899,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["token"],
+                "required": [
+                  "token"
+                ],
                 "properties": {
                   "token": {
                     "type": "string",
@@ -5397,6 +5924,92 @@
           }
         },
         "security": [],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/dashboard/environments/{environmentId}/quotas": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "environmentId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "put": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "max_assets",
+                  "max_active_ingests"
+                ],
+                "properties": {
+                  "max_assets": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000,
+                    "nullable": true
+                  },
+                  "max_source_bytes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "nullable": true
+                  },
+                  "max_derived_bytes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "nullable": true
+                  },
+                  "max_active_ingests": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000,
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "environmentId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/v1/quotas": {
+      "get": {
         "responses": {
           "200": {
             "description": "Default Response"
@@ -5491,7 +6104,9 @@
     },
     "/": {
       "post": {
-        "tags": ["Owned Data collector"],
+        "tags": [
+          "Owned Data collector"
+        ],
         "security": [],
         "responses": {
           "200": {
@@ -5554,7 +6169,9 @@
     },
     "/data/v1/dimensions": {
       "get": {
-        "tags": ["Dimensions"],
+        "tags": [
+          "Dimensions"
+        ],
         "security": [
           {
             "muxToken": []
@@ -5569,7 +6186,9 @@
     },
     "/data/v1/filters": {
       "get": {
-        "tags": ["Dimensions"],
+        "tags": [
+          "Dimensions"
+        ],
         "deprecated": true,
         "security": [
           {
@@ -5585,7 +6204,9 @@
     },
     "/data/v1/dimensions/{id}": {
       "get": {
-        "tags": ["Dimensions"],
+        "tags": [
+          "Dimensions"
+        ],
         "security": [
           {
             "muxToken": []
@@ -5610,7 +6231,9 @@
     },
     "/data/v1/filters/{id}": {
       "get": {
-        "tags": ["Dimensions"],
+        "tags": [
+          "Dimensions"
+        ],
         "deprecated": true,
         "security": [
           {
@@ -5759,7 +6382,9 @@
     },
     "/v1/data/dimensions": {
       "get": {
-        "tags": ["Dimensions"],
+        "tags": [
+          "Dimensions"
+        ],
         "responses": {
           "200": {
             "description": "Default Response"
@@ -5769,7 +6394,9 @@
     },
     "/v1/data/filters": {
       "get": {
-        "tags": ["Dimensions"],
+        "tags": [
+          "Dimensions"
+        ],
         "deprecated": true,
         "responses": {
           "200": {
@@ -5780,7 +6407,9 @@
     },
     "/v1/data/dimensions/{id}": {
       "get": {
-        "tags": ["Dimensions"],
+        "tags": [
+          "Dimensions"
+        ],
         "parameters": [
           {
             "schema": {
@@ -5800,7 +6429,9 @@
     },
     "/v1/data/filters/{id}": {
       "get": {
-        "tags": ["Dimensions"],
+        "tags": [
+          "Dimensions"
+        ],
         "deprecated": true,
         "parameters": [
           {
@@ -5887,7 +6518,9 @@
     },
     "/data/v1/dimensions/{id}/elements": {
       "get": {
-        "tags": ["Dimensions"],
+        "tags": [
+          "Dimensions"
+        ],
         "description": "Observed provider counts per view for video_cdn_trace, with explicit unknown/incomplete coverage.",
         "security": [
           {
@@ -5913,7 +6546,9 @@
     },
     "/v1/data/dimensions/{id}/elements": {
       "get": {
-        "tags": ["Dimensions"],
+        "tags": [
+          "Dimensions"
+        ],
         "description": "Observed provider counts per view for video_cdn_trace, with explicit unknown/incomplete coverage.",
         "security": [
           {
@@ -6071,7 +6706,9 @@
     },
     "/data/v1/monitoring/metrics/{metric}/breakdown-timeseries": {
       "get": {
-        "tags": ["Monitoring"],
+        "tags": [
+          "Monitoring"
+        ],
         "description": "Five-second grouped monitoring, per-bucket topN and bounded windows.",
         "security": [
           {
@@ -6097,7 +6734,9 @@
     },
     "/data/v1/monitoring/metrics/{metric}/histogram-timeseries": {
       "get": {
-        "tags": ["Monitoring"],
+        "tags": [
+          "Monitoring"
+        ],
         "description": "Recorded startup time distributions over30 complete UTC minutes, with unknown coverage.",
         "security": [
           {
@@ -6123,7 +6762,9 @@
     },
     "/v1/data/monitoring/metrics/{metric}/breakdown-timeseries": {
       "get": {
-        "tags": ["Monitoring"],
+        "tags": [
+          "Monitoring"
+        ],
         "description": "Five-second grouped monitoring, per-bucket topN and bounded windows.",
         "security": [
           {
@@ -6149,7 +6790,9 @@
     },
     "/v1/data/monitoring/metrics/{metric}/histogram-timeseries": {
       "get": {
-        "tags": ["Monitoring"],
+        "tags": [
+          "Monitoring"
+        ],
         "description": "Recorded startup time distributions over30 complete UTC minutes, with unknown coverage.",
         "security": [
           {
@@ -6175,7 +6818,9 @@
     },
     "/data/v1/realtime/metrics": {
       "get": {
-        "tags": ["Real-Time"],
+        "tags": [
+          "Real-Time"
+        ],
         "description": "Deprecated Real-Time alias; use Monitoring. Reuses owned monitoring populations and limits.",
         "deprecated": true,
         "security": [
@@ -6192,7 +6837,9 @@
     },
     "/data/v1/realtime/dimensions": {
       "get": {
-        "tags": ["Real-Time"],
+        "tags": [
+          "Real-Time"
+        ],
         "description": "Deprecated Real-Time alias; use Monitoring. Reuses owned monitoring populations and limits.",
         "deprecated": true,
         "security": [
@@ -6209,7 +6856,9 @@
     },
     "/data/v1/realtime/metrics/{metric}/breakdown": {
       "get": {
-        "tags": ["Real-Time"],
+        "tags": [
+          "Real-Time"
+        ],
         "description": "Deprecated Real-Time alias; use Monitoring. Reuses owned monitoring populations and limits.",
         "deprecated": true,
         "security": [
@@ -6236,7 +6885,9 @@
     },
     "/data/v1/realtime/metrics/{metric}/timeseries": {
       "get": {
-        "tags": ["Real-Time"],
+        "tags": [
+          "Real-Time"
+        ],
         "description": "Deprecated Real-Time alias; use Monitoring. Reuses owned monitoring populations and limits.",
         "deprecated": true,
         "security": [
@@ -6263,7 +6914,9 @@
     },
     "/data/v1/realtime/metrics/{metric}/histogram-timeseries": {
       "get": {
-        "tags": ["Real-Time"],
+        "tags": [
+          "Real-Time"
+        ],
         "description": "Deprecated Real-Time alias; use Monitoring. Reuses owned monitoring populations and limits.",
         "deprecated": true,
         "security": [
@@ -6290,7 +6943,9 @@
     },
     "/v1/data/realtime/metrics": {
       "get": {
-        "tags": ["Real-Time"],
+        "tags": [
+          "Real-Time"
+        ],
         "description": "Deprecated Real-Time alias; use Monitoring. Reuses owned monitoring populations and limits.",
         "deprecated": true,
         "responses": {
@@ -6302,7 +6957,9 @@
     },
     "/v1/data/realtime/dimensions": {
       "get": {
-        "tags": ["Real-Time"],
+        "tags": [
+          "Real-Time"
+        ],
         "description": "Deprecated Real-Time alias; use Monitoring. Reuses owned monitoring populations and limits.",
         "deprecated": true,
         "responses": {
@@ -6314,7 +6971,9 @@
     },
     "/v1/data/realtime/metrics/{metric}/breakdown": {
       "get": {
-        "tags": ["Real-Time"],
+        "tags": [
+          "Real-Time"
+        ],
         "description": "Deprecated Real-Time alias; use Monitoring. Reuses owned monitoring populations and limits.",
         "deprecated": true,
         "parameters": [
@@ -6336,7 +6995,9 @@
     },
     "/v1/data/realtime/metrics/{metric}/timeseries": {
       "get": {
-        "tags": ["Real-Time"],
+        "tags": [
+          "Real-Time"
+        ],
         "description": "Deprecated Real-Time alias; use Monitoring. Reuses owned monitoring populations and limits.",
         "deprecated": true,
         "parameters": [
@@ -6358,7 +7019,9 @@
     },
     "/v1/data/realtime/metrics/{metric}/histogram-timeseries": {
       "get": {
-        "tags": ["Real-Time"],
+        "tags": [
+          "Real-Time"
+        ],
         "description": "Deprecated Real-Time alias; use Monitoring. Reuses owned monitoring populations and limits.",
         "deprecated": true,
         "parameters": [
@@ -6380,7 +7043,9 @@
     },
     "/data/v1/metrics/comparison": {
       "get": {
-        "tags": ["Metrics"],
+        "tags": [
+          "Metrics"
+        ],
         "description": "One bounded snapshot of all supported metrics and measurements, with per-metric populations.",
         "security": [
           {
@@ -6396,7 +7061,9 @@
     },
     "/data/v1/metrics/{metric}/insights": {
       "get": {
-        "tags": ["Metrics"],
+        "tags": [
+          "Metrics"
+        ],
         "description": "Quality cohort deviations and volume contributions using explicit owned algorithms; not causal/private Mux scoring.",
         "security": [
           {
@@ -6422,7 +7089,9 @@
     },
     "/v1/data/metrics/comparison": {
       "get": {
-        "tags": ["Metrics"],
+        "tags": [
+          "Metrics"
+        ],
         "description": "One bounded snapshot of all supported metrics and measurements, with per-metric populations.",
         "responses": {
           "200": {
@@ -6433,7 +7102,9 @@
     },
     "/v1/data/metrics/{metric}/insights": {
       "get": {
-        "tags": ["Metrics"],
+        "tags": [
+          "Metrics"
+        ],
         "description": "Quality cohort deviations and volume contributions using explicit owned algorithms; not causal/private Mux scoring.",
         "parameters": [
           {
@@ -6454,7 +7125,9 @@
     },
     "/data/v1/exports/views": {
       "get": {
-        "tags": ["Data exports"],
+        "tags": [
+          "Data exports"
+        ],
         "security": [
           {
             "muxToken": []
@@ -6469,7 +7142,9 @@
     },
     "/v1/data/exports/views": {
       "get": {
-        "tags": ["Data exports"],
+        "tags": [
+          "Data exports"
+        ],
         "responses": {
           "200": {
             "description": "Default Response"
@@ -6479,7 +7154,9 @@
     },
     "/data/v1/exports": {
       "get": {
-        "tags": ["Data exports"],
+        "tags": [
+          "Data exports"
+        ],
         "deprecated": true,
         "security": [
           {
@@ -6495,7 +7172,9 @@
     },
     "/data-export/{id}.csv.gz": {
       "get": {
-        "tags": ["Data exports"],
+        "tags": [
+          "Data exports"
+        ],
         "security": [],
         "parameters": [
           {
@@ -7736,7 +8415,9 @@
     },
     "/v1/usage": {
       "get": {
-        "tags": ["Usage"],
+        "tags": [
+          "Usage"
+        ],
         "description": "Owned observed storage and server response delivery. Not invoices or watched time.",
         "parameters": [
           {
@@ -7808,7 +8489,9 @@
     },
     "/v1/usage/export.csv": {
       "get": {
-        "tags": ["Usage"],
+        "tags": [
+          "Usage"
+        ],
         "description": "Complete owned usage CSV v1 (default), v2 with primary ingest or v3 with auxiliary sources, summary and all matching assets in one snapshot. Max10000assets/20MiB; no pagination or invoice/parity claim.",
         "parameters": [
           {
@@ -7846,7 +8529,11 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["v1", "v2", "v3"]
+              "enum": [
+                "v1",
+                "v2",
+                "v3"
+              ]
             },
             "in": "query",
             "name": "schema",
@@ -7875,7 +8562,9 @@
     },
     "/video/v1/usage": {
       "get": {
-        "tags": ["Usage"],
+        "tags": [
+          "Usage"
+        ],
         "description": "Owned observed storage and server response delivery. Not invoices or watched time.",
         "parameters": [
           {
@@ -7947,7 +8636,9 @@
     },
     "/video/v1/usage/export.csv": {
       "get": {
-        "tags": ["Usage"],
+        "tags": [
+          "Usage"
+        ],
         "description": "Complete owned usage CSV v1 (default), v2 with primary ingest or v3 with auxiliary sources, summary and all matching assets in one snapshot. Max10000assets/20MiB; no pagination or invoice/parity claim.",
         "parameters": [
           {
@@ -7985,7 +8676,11 @@
           {
             "schema": {
               "type": "string",
-              "enum": ["v1", "v2", "v3"]
+              "enum": [
+                "v1",
+                "v2",
+                "v3"
+              ]
             },
             "in": "query",
             "name": "schema",

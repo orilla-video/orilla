@@ -9,6 +9,7 @@
     "url": "git+https://github.com/orilla-video/orilla.git",
     "directory": "packages/player"
   },
+  "homepage": "https://orilla-docs.orbicloud.app/player/",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"

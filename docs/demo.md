@@ -17,4 +17,4 @@ The recording shows a local Orilla Core installation running in Chromium. It sta
 
 ## Try it locally
 
-[Start Orilla Core](../README.md#run-locally) and upload the [sample flower video](../apps/site/public/media/flower.mp4) or a short video of your own. The demo uses a slowed version of the [CC0 flower clip from MDN](../apps/site/public/media/SOURCES.md). The landscape animations and music were created for this recording. The animated preview shows an excerpt from the same screen capture.
+[Start Orilla Core](../README.md#run-locally) and upload the [sample flower video](../tests/fixtures/media/flower.mp4) or a short video of your own. The demo uses a slowed version of the [CC0 flower clip from MDN](../tests/fixtures/media/SOURCES.md). The landscape animations and music were created for this recording. The animated preview shows an excerpt from the same screen capture.

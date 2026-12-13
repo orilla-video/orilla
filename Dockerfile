@@ -8,8 +8,6 @@ ENV CI=true PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 WORKDIR /build
 RUN npm install --global pnpm@${PNPM_VERSION}
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY apps/docs/package.json apps/docs/
-COPY apps/site/package.json apps/site/
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN test ! -e .local && test ! -e .env && test ! -e .git \

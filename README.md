@@ -45,9 +45,10 @@ Drain active jobs and create a [cold backup](docs/recovery.md). Keep the matchin
 
 ## Explore
 
-- [Troubleshooting and tested environment](docs/troubleshooting.md) · [Deployment with custom domains](apps/docs/src/content/docs/despliegue.md)
+- [Troubleshooting and tested environment](docs/troubleshooting.md) · [Deployment with custom domains](https://orilla-docs.orbicloud.app/deployment/)
 - [API reference on your installation](http://127.0.0.1:18080/docs) · [SDK](packages/sdk/README.md) · [Player](packages/player/README.md)
 - [Next.js example](examples/next/README.md) · [Payload CMS field](integrations/payload/README.md)
+- [Guides and API reference](https://orilla-docs.orbicloud.app/) · [Documentation source](https://github.com/orilla-video/docs) · [Website source](https://github.com/orilla-video/site)
 - [Development and verification](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md)
 
 ## Licensing

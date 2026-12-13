@@ -8,9 +8,6 @@ on:
 permissions:
   contents: read
 
-env:
-  ASTRO_TELEMETRY_DISABLED: "1"
-
 jobs:
   core:
     name: Builds and Core tests
@@ -42,9 +39,8 @@ jobs:
           pnpm build:embed
           pnpm check:sdk
           pnpm check:player
-          pnpm check:sites
-          pnpm build:site
-          pnpm build:docs
+          pnpm docs:sync-api
+          git diff --exit-code -- docs/openapi.json
       - name: Test with isolated PostgreSQL and object storage
         run: |
           set -euo pipefail

@@ -9,6 +9,7 @@
     "url": "git+https://github.com/orilla-video/orilla.git",
     "directory": "packages/sdk"
   },
+  "homepage": "https://orilla-docs.orbicloud.app/integrations/sdk/",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
