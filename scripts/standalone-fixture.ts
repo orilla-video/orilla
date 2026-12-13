@@ -19,6 +19,55 @@ import {
   type Installation,
 } from "./standalone-browser.js";
 
+// Use only known stage names and fixed messages. Build output often includes
+// successful cached layers and may also contain signed URLs or credentials.
+export function diagnosis(error: unknown) {
+  const stdout = (error as { stdout?: unknown })?.stdout;
+  const stage =
+    typeof stdout === "string"
+      ? stdout
+          .split(/\r?\n/)
+          .reverse()
+          .find((line) =>
+            /^Restore stage: (configure|build|create volumes|verify mounts|unpack database|unpack objects|start services)$/.test(
+              line,
+            ),
+          )
+      : undefined;
+  return (stage ? stage + ". " : "") + failureReason(error);
+}
+
+function failureReason(error: unknown) {
+  if (error instanceof AcceptanceError) return error.message;
+  if (error instanceof Error && error.name === "TimeoutError")
+    return "Timed out waiting for the browser.";
+  const failure = error as { code?: unknown; stderr?: string; stdout?: string };
+  if (failure?.code === "ENOENT")
+    return "Required executable or file is missing.";
+  const output =
+    String(failure?.stderr ?? "") + " " + String(failure?.stdout ?? "");
+  if (/Restore volume is not empty/.test(output))
+    return "The new destination volume is not empty. Check volume copy-up settings.";
+  if (/Unexpected storage mounts|Missing storage containers/.test(output))
+    return "The recovery storage containers or volume mounts are missing or unexpected.";
+  if (/No space left on device/i.test(output))
+    return "Insufficient disk space on the container host.";
+  if (/Initialization failed|Initialization timed out/.test(output))
+    return "Initialization or migration failed.";
+  if (/Services failed readiness|Not ready/.test(output))
+    return "A required service did not become ready.";
+  if (/bind: address already in use|port is already allocated/.test(output))
+    return "A loopback port is occupied.";
+  if (/backup failed|recovery material|original PostgreSQL image/i.test(output))
+    return "Check backup file modes, checksums and PostgreSQL image.";
+  if (
+    /failed to (fetch|resolve)|ERR_PNPM|npm error|E: Unable to (fetch|locate)|failed to solve:/.test(
+      output,
+    )
+  )
+    return "Check the container build and package registry access.";
+  return "Check the local engine, browser, ports and prerequisites. Raw errors are withheld.";
+}
 const run = promisify(execFile);
 export type Engine = "podman" | "docker";
 const env = {

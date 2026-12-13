@@ -13,14 +13,10 @@ import {
 import { join } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
 import { chromium, type Browser } from "@playwright/test";
-import {
-  AcceptanceError,
-  check,
-  exercise,
-  type Step,
-} from "./standalone-browser.js";
+import { check, exercise, type Step } from "./standalone-browser.js";
 import {
   cleanupFixture,
+  diagnosis,
   command,
   inventory,
   installedImages,
@@ -60,27 +56,6 @@ const omitted = new Set([
   "Recovery",
   "Revocation",
 ]);
-function diagnosis(error: unknown) {
-  if (error instanceof AcceptanceError) return error.message;
-  if (error instanceof Error && error.name === "TimeoutError")
-    return "Timed out waiting for the browser.";
-  const failure = error as { code?: unknown; stderr?: string; stdout?: string };
-  if (failure?.code === "ENOENT")
-    return "Required executable or file is missing.";
-  const output =
-    String(failure?.stderr ?? "") + " " + String(failure?.stdout ?? "");
-  if (/Initialization failed|Initialization timed out/.test(output))
-    return "Initialization or migration failed.";
-  if (/Services failed readiness|Not ready/.test(output))
-    return "A required service did not become ready.";
-  if (/bind: address already in use|port is already allocated/.test(output))
-    return "A loopback port is occupied.";
-  if (/backup failed|recovery material|original PostgreSQL image/i.test(output))
-    return "Check backup file modes, checksums and PostgreSQL image.";
-  if (/failed to (fetch|resolve)|ERR_PNPM|npm error|apt-get/.test(output))
-    return "Check the container build and package registry access.";
-  return "Check the local engine, browser, ports and prerequisites. Raw errors are withheld.";
-}
 const step: Step = async (label, operation) => {
   console.log("Checking", label);
   const start = Date.now();

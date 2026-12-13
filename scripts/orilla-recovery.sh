@@ -143,6 +143,7 @@ recovery_restore() (
   [ "$rec_manifest" = "$(cat "$rec_keys/SHA256SUMS")" ] || die "Recovery checksum mismatch."
   [ "$(head -n 1 "$rec_data/versions")" = orilla-cold-v1 ] || die "Unknown backup version."
 
+  echo "Restore stage: configure"
   configure
   : >"$state/restore-pending"
   : >"$state/isolated"
@@ -168,19 +169,26 @@ recovery_restore() (
   mv "$state/recovered.env" "$state/compose.env"
   cp "$rec_keys/credentials.json" "$rec_keys/s3.json" "$state/"
   seal_config
+  echo "Restore stage: build"
   build_images
+  echo "Restore stage: create volumes"
   compose up --no-start --no-build postgres seaweedfs
+  echo "Restore stage: verify mounts"
   recovery_storage
   grep -Fxq "postgres=${rec_image#sha256:}" "$rec_data/versions" ||
     die "Restore using the original PostgreSQL image and architecture."
   rec_unpack='
     cd /snapshot
-    test -z "$(find . -mindepth 1 -print -quit)"
+    contents=$(find . -mindepth 1 -print -quit)
+    test -z "$contents" || { echo "Restore volume is not empty." >&2; exit 1; }
     tar --numeric-owner --same-owner -xpf -
     test -n "$(find . -type f -print -quit)"
   '
+  echo "Restore stage: unpack database"
   recovery_volume "$rec_postgres_volume" rw "$rec_unpack" <"$rec_data/postgres.tar"
+  echo "Restore stage: unpack objects"
   recovery_volume "$rec_objects_volume" rw "$rec_unpack" <"$rec_data/objects.tar"
+  echo "Restore stage: start services"
   up
   rm "$state/restore-pending"
   echo "Temporary recovery stack ready on an internal network."
