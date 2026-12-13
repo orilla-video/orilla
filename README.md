@@ -54,3 +54,7 @@ Drain active jobs and create a [cold backup](docs/recovery.md). Keep the matchin
 ## Licensing
 
 Orilla Core is licensed under [AGPL-3.0-only](LICENSE). The [SDK](packages/sdk/LICENSE), [player](packages/player/LICENSE), [Next.js example](examples/next/LICENSE) and [Payload integration](integrations/payload/LICENSE) use MIT. The [Orilla marks](TRADEMARKS.md) are reserved. See the [license inventory](docs/licenses.md) for scope, exceptions and third-party notices.
+
+---
+
+If Orilla helps you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/rivrez01).
