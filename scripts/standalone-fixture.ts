@@ -97,9 +97,14 @@ export async function command(
   return stdout.trim();
 }
 
-export async function local(root: string, engine: Engine, args: string[]) {
+export async function local(
+  root: string,
+  engine: Engine,
+  args: string[],
+  timeout?: number,
+) {
   if (engine === "podman")
-    return command(root, engine, ["--remote=false", ...args]);
+    return command(root, engine, ["--remote=false", ...args], {}, timeout);
   const endpoint = await command(root, "docker", [
     "context",
     "inspect",
@@ -111,7 +116,13 @@ export async function local(root: string, engine: Engine, args: string[]) {
     endpoint.startsWith("unix:///"),
     "Only a local Docker socket is allowed.",
   );
-  return command(root, "docker", ["--context", "default", ...args]);
+  return command(
+    root,
+    "docker",
+    ["--context", "default", ...args],
+    {},
+    timeout,
+  );
 }
 
 export async function markFixture(root: string) {
@@ -226,7 +237,10 @@ export async function cleanupFixture(root: string, engine: Engine) {
   const { name } = await owned(root, engine);
   const inspect = (...args: string[]) => local(root, engine, args);
   const ids = await containers(root, engine);
-  if (ids.size) await inspect("rm", "-f", ...ids.values());
+  // Removing both verification stacks can contend on rootless storage locks.
+  // Give the engine time to remove every owned container before its volumes.
+  if (ids.size)
+    await local(root, engine, ["rm", "-f", ...ids.values()], 120_000);
   for (const kind of ["volume", "network"] as const) {
     const names = await inspect(
       kind,

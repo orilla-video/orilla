@@ -64,7 +64,7 @@ beforeEach(async () => {
 afterAll(async () => {
   await broker?.stop();
   await pool?.end();
-  await admin.query(`DROP DATABASE IF EXISTS "${database}" WITH (FORCE)`);
+  await admin.query(`DROP DATABASE IF EXISTS "${database}"`);
   await admin.query(`DROP ROLE IF EXISTS "${role}"`);
   await admin.end();
   if (directory) await rm(directory, { recursive: true, force: true });

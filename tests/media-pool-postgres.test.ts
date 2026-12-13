@@ -36,7 +36,7 @@ afterEach(async () => {
 });
 afterAll(async () => {
   await boss?.stop({ graceful: true, timeout: 5000 });
-  await admin.query(`DROP DATABASE IF EXISTS "${database}" WITH (FORCE)`);
+  await admin.query(`DROP DATABASE IF EXISTS "${database}"`);
   await admin.end();
 });
 it("preserves created broker jobs and retry budgets during low temporary space, then processes them after recovery", async () => {

@@ -224,7 +224,7 @@ afterAll(async () => {
       for (const id of owned) await deletePrefix(`assets/${id}/`);
       await pool.end();
     }
-    if (created) await admin.query(`DROP DATABASE ${database} WITH (FORCE)`);
+    if (created) await admin.query(`DROP DATABASE ${database}`);
   } finally {
     if (dir) await rm(dir, { recursive: true, force: true });
     await admin?.end();

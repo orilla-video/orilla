@@ -34,7 +34,7 @@ beforeEach(async () => {
 });
 afterAll(async () => {
   await db?.end();
-  await pool.query(`DROP DATABASE IF EXISTS "${database}" WITH (FORCE)`);
+  await pool.query(`DROP DATABASE IF EXISTS "${database}"`);
   await pool.end();
 });
 async function fixture({

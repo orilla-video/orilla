@@ -146,7 +146,7 @@ afterAll(async () => {
   try {
     await app?.close();
     await pool?.end();
-    if (created) await admin.query(`DROP DATABASE ${database} WITH(FORCE)`);
+    if (created) await admin.query(`DROP DATABASE ${database}`);
   } finally {
     await admin?.end();
     if (smtp) await new Promise<void>((resolve) => smtp.close(resolve));

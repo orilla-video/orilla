@@ -191,8 +191,7 @@ afterAll(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
   if (directory) await rm(directory, { recursive: true, force: true });
   await pool.end();
-  if (fixture.created)
-    await admin.query(`DROP DATABASE "${fixture.name}" WITH (FORCE)`);
+  if (fixture.created) await admin.query(`DROP DATABASE "${fixture.name}"`);
   await admin?.end();
 });
 async function rows() {

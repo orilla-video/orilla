@@ -36,7 +36,7 @@ beforeEach(async () => {
 });
 afterAll(async () => {
   await db?.end();
-  if (created) await pool.query(`DROP DATABASE "${database}" WITH (FORCE)`);
+  if (created) await pool.query(`DROP DATABASE "${database}"`);
   await pool.end();
 });
 const complete = {

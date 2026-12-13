@@ -107,8 +107,7 @@ afterAll(async () => {
   await app?.close();
   await stopDeliveryReceipts();
   await pool.end();
-  if (fixture.created)
-    await admin.query(`DROP DATABASE "${fixture.name}" WITH (FORCE)`);
+  if (fixture.created) await admin.query(`DROP DATABASE "${fixture.name}"`);
   await admin?.end();
 });
 async function target(kind: Kind) {

@@ -86,9 +86,7 @@ beforeEach(async () => {
 afterAll(async () => {
   await app.close();
   await pool.end();
-  await admin.query(
-    `DROP DATABASE IF EXISTS "${fixture.database}" WITH (FORCE)`,
-  );
+  await admin.query(`DROP DATABASE IF EXISTS "${fixture.database}"`);
   await admin.end();
 });
 it("exposes an unlimited source budget and zero reservation by default", async () => {

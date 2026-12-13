@@ -52,7 +52,7 @@ afterAll(async () => {
   await observer?.end();
   await boss?.stop();
   await pool?.end();
-  await admin.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
+  await admin.query(`DROP DATABASE IF EXISTS "${name}"`);
   await admin.query(`DROP ROLE IF EXISTS "${role}"`);
   await admin.end();
 });

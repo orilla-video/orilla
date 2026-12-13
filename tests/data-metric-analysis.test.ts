@@ -158,7 +158,7 @@ afterAll(async () => {
   try {
     await app?.close();
     await pool?.end();
-    if (created) await admin.query(`DROP DATABASE ${database} WITH (FORCE)`);
+    if (created) await admin.query(`DROP DATABASE ${database}`);
   } finally {
     await admin?.end();
     if (previous === undefined) delete process.env.DATABASE_URL;

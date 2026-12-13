@@ -95,7 +95,7 @@ beforeEach(async () => {
 afterAll(async () => {
   await api?.close();
   await pool.end();
-  await admin.query(`DROP DATABASE IF EXISTS "${fixture.name}" WITH (FORCE)`);
+  await admin.query(`DROP DATABASE IF EXISTS "${fixture.name}"`);
   await admin.end();
 });
 const key = (name = "segment.m4s") =>

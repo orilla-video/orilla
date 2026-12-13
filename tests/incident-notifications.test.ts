@@ -94,7 +94,7 @@ afterAll(async () => {
   try {
     await app?.close();
     await pool?.end();
-    if (created) await admin.query(`DROP DATABASE ${database} WITH(FORCE)`);
+    if (created) await admin.query(`DROP DATABASE ${database}`);
   } finally {
     await admin?.end();
     if (http) await new Promise<void>((r) => http.close(() => r()));

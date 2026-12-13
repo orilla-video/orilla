@@ -227,7 +227,7 @@ it.skipIf(process.env.ORILLA_METRICS_PROMETHEUS !== "1")(
       if (storage.listening)
         await new Promise<void>((resolve) => storage.close(() => resolve()));
       await pool?.end();
-      await admin.query(`DROP DATABASE IF EXISTS "${database}" WITH (FORCE)`);
+      await admin.query(`DROP DATABASE IF EXISTS "${database}"`);
       await admin.end();
       await rm(directory, { recursive: true, force: true });
     }

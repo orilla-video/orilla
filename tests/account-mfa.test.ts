@@ -162,7 +162,7 @@ afterAll(async () => {
   try {
     await app?.close();
     await pool?.end();
-    if (created) await admin.query(`DROP DATABASE ${database} WITH(FORCE)`);
+    if (created) await admin.query(`DROP DATABASE ${database}`);
   } finally {
     await admin?.end();
     for (const key of Object.keys(process.env))

@@ -141,7 +141,7 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks());
 afterAll(async () => {
   await pool.end();
-  await admin.query(`DROP DATABASE IF EXISTS "${fixture.name}" WITH (FORCE)`);
+  await admin.query(`DROP DATABASE IF EXISTS "${fixture.name}"`);
   await admin.end();
 });
 async function asset() {

@@ -76,7 +76,7 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks());
 afterAll(async () => {
   await pool.end();
-  await admin.query(`DROP DATABASE IF EXISTS "${fixtureDb.name}" WITH (FORCE)`);
+  await admin.query(`DROP DATABASE IF EXISTS "${fixtureDb.name}"`);
   await admin.end();
 });
 const policies = [
