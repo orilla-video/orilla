@@ -14,6 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
+import { diagnosis } from "../scripts/standalone-fixture.js";
 
 // Test failure handling without a daemon. verify:standalone exercises the real
 // volumes, source resumption and login/media reads in the restored stack.
@@ -159,7 +160,9 @@ it("refuses occupied backup paths, installations and resource collisions", () =>
 
 it("blocks startup on partial extraction and retains the source", () => {
   expect(run("backup").status).toBe(0);
-  expect(run("restore", "extraction").status).not.toBe(0);
+  const failure = run("restore", "extraction");
+  expect(failure.status).not.toBe(0);
+  expect(diagnosis(failure)).toMatch(/^Restore stage: unpack objects\./);
   expect(existsSync(join(target, ".local/orilla/restore-pending"))).toBe(true);
   expect(readFileSync(join(target, "calls"), "utf8")).not.toMatch(/^up$/m);
   expect(run("restore").status).not.toBe(0);
@@ -180,3 +183,94 @@ it("keeps credentials private while using fresh origins and volumes", () => {
   expect(existsSync(join(config, "isolated"))).toBe(true);
   expect(existsSync(join(config, "restore-pending"))).toBe(false);
 });
+
+it("reports the failing stage without disclosing command output or blaming cached layers", () => {
+  const error = {
+    stdout:
+      "Restore stage: build\nRestore stage: unpack objects\nRestore stage: private-fixture",
+    stderr:
+      "#7 RUN apt-get update\n#7 CACHED\nRestore volume is not empty.\nSIGNED_URL=private-fixture",
+  };
+  expect(diagnosis(error)).toBe(
+    "Restore stage: unpack objects. The new destination volume is not empty. Check volume copy-up settings.",
+  );
+  expect(
+    diagnosis({
+      ...error,
+      stderr: "#7 RUN apt-get update\n#7 CACHED\nprivate-fixture",
+    }),
+  ).not.toMatch(/registry|private-fixture/);
+  expect(diagnosis({ stderr: "ERR_PNPM_FETCH_403 private-fixture" })).toBe(
+    "Check the container build and package registry access.",
+  );
+});
+
+// Parse the real merged Compose model where v2 is available. This never
+// contacts a daemon, reads a checkout .env or creates a deployment.
+const compose = ["docker", "docker-compose"].find(
+  (file) =>
+    spawnSync(
+      file,
+      [...(file === "docker" ? ["compose"] : []), "version", "--short"],
+      {
+        env: { PATH: process.env.PATH, HOME: process.env.HOME },
+        timeout: 5000,
+      },
+    ).status === 0,
+);
+
+it.runIf(compose)(
+  "prevents image copy-up into either new recovery volume",
+  () => {
+    const result = spawnSync(
+      compose!,
+      [
+        ...(compose === "docker" ? ["compose"] : []),
+        "--env-file",
+        "/dev/null",
+        "-f",
+        "compose.production.yml",
+        "-f",
+        "scripts/compose.restore.yml",
+        "config",
+        "--format",
+        "json",
+      ],
+      {
+        encoding: "utf8",
+        timeout: 10000,
+        env: {
+          PATH: process.env.PATH,
+          HOME: process.env.HOME,
+          ...Object.fromEntries(
+            [
+              "POSTGRES_PASSWORD",
+              "BOOTSTRAP_EMAIL",
+              "BOOTSTRAP_PASSWORD",
+              "BOOTSTRAP_ENVIRONMENT_ID",
+              "BOOTSTRAP_TOKEN_ID",
+              "BOOTSTRAP_TOKEN_SECRET",
+              "BOOTSTRAP_API_KEY",
+              "SIGNING_SECRET",
+              "S3_ACCESS_KEY",
+              "S3_SECRET_KEY",
+              "PUBLIC_URL",
+              "S3_PUBLIC_ENDPOINT",
+            ].map((key) => [key, "fixture"]),
+          ),
+        },
+      },
+    );
+    expect(result.status).toBe(0);
+    const { services, networks } = JSON.parse(result.stdout);
+    expect(networks.default.internal).toBe(true);
+    for (const [service, source, target] of [
+      ["postgres", "postgres-data", "/var/lib/postgresql/data"],
+      ["seaweedfs", "objects", "/data"],
+    ]) {
+      expect(services[service].volumes).toMatchObject([
+        { type: "volume", source, target, volume: { nocopy: true } },
+      ]);
+    }
+  },
+);
