@@ -1,0 +1,14 @@
+---
+interface Props { name?: 'arrow' | 'play' | 'check' | 'code' | 'upload' | 'chart' | 'server'; size?: number }
+const { name = 'arrow', size = 20 } = Astro.props;
+const paths = {
+  arrow: 'M4 12h15m-6-6 6 6-6 6',
+  play: 'm9 5 11 7-11 7V5Z',
+  check: 'm5 12 4 4L19 6',
+  code: 'm8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16',
+  upload: 'M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5',
+  chart: 'M4 3v17h17M8 15l4-5 4 2 5-7',
+  server: 'M4 3h16v7H4zM4 14h16v7H4zM8 6.5h.01M8 17.5h.01',
+};
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>

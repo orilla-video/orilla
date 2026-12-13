@@ -1,0 +1,6 @@
+---
+const site = import.meta.env.PUBLIC_SITE_URL || 'http://127.0.0.1:5180';
+const app = import.meta.env.PUBLIC_APP_URL || 'http://127.0.0.1:5178';
+---
+<nav class="site-links" aria-label="Orilla sites"><a href="/why-orilla/">Why Orilla</a><a href={site}>Orilla website</a><a href={app}>Dashboard <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></a></nav>
+<style>.site-links { display: flex; align-items: center; gap: 20px; font-size: .8rem; white-space: nowrap; }.site-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: none; color: var(--sl-color-text); }.site-links a:hover { color: var(--sl-color-text-accent); text-decoration: underline; text-underline-offset: 4px; }</style>

@@ -1,0 +1,37 @@
+{
+  "name": "@orilla-video/payload-dev",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/VideoField.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@orilla-video/sdk": "file:../../packages/sdk",
+    "@orilla-video/player": "file:../../dist/player"
+  },
+  "peerDependencies": {
+    "@payloadcms/ui": "^3.96.0",
+    "payload": "^3.96.0",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@payloadcms/db-sqlite": "3.96.0",
+    "@payloadcms/ui": "3.96.0",
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "graphql": "16.11.0",
+    "next": "16.5.1",
+    "payload": "3.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

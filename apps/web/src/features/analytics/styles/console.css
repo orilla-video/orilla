@@ -1,0 +1,22 @@
+/* analytics: console styles. Responsive overrides follow the complete phase. */
+
+.page-heading h1,
+.analytics-heading h1,
+.admin-main > h1,
+.admin-main > section > h1 {
+  font-size: 36px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+.admin-main .analytics-table thead,
+.admin-main .analytics-table th {
+  background: #f6f7f1;
+}
+.admin-main .analytics-statistics {
+  padding: 26px 0;
+}
+.admin-main .analytics-statistics dd {
+  font-size: 28px;
+  font-weight: 700;
+}

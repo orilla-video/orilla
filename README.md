@@ -1,0 +1,34 @@
+# Orilla Core
+
+Run a video library on your own infrastructure. Upload or import video, encode it with FFmpeg, and deliver adaptive HLS through public or signed playback links. The dashboard includes teams, environment quotas, usage, analytics, clips and webhooks. Standalone administration is the default. You can run Core without an external account.
+
+## Run locally
+
+Start in a clean copy on a Unix host with a local Docker engine, Compose v2, a POSIX shell, curl, OpenSSL and standard command-line utilities. The first build downloads public images and packages. The application, database, object storage and media tools run in containers.
+
+```sh
+./orilla up
+```
+
+1. Open [the dashboard](http://127.0.0.1:18080). Read the initial email and password privately in `.local/orilla/credentials.json`. Change your password in **My account**. Keep the entire directory private. It also holds API credentials.
+2. Choose the **Primary** environment. In **Video library**, select **Upload video** and choose a short MP4. Wait for **Ready**, open the video and press play.
+3. Try `./orilla stop` and `./orilla start`. Your data stays in named volumes. Check `./orilla status`, `./orilla doctor` or `./orilla logs` if a service fails.
+
+The browser needs both loopback origins, including the upload gateway at `http://127.0.0.1:18338`. To choose ports **before first use**, run `ORILLA_PORT=28080 ORILLA_S3_PORT=28338 ./orilla up`. The launcher remembers them. Use the same directory, user and engine for later commands.
+
+This setup targets one local machine. It provides no TLS, outbound email configuration, redundancy or offsite storage. Configure quotas before admitting users. Transcoding requires CPU, temporary disk and enough persistent storage for sources and renditions.
+
+## Update and recover
+
+Drain active jobs and create a [cold backup](docs/recovery.md). Keep the matching source, images and separate key material. Rehearse recovery into a fresh copy. To upgrade, replace the source in place, keeping private state and volumes, then run `./orilla up`. It rebuilds and applies migrations. Check login, permissions and existing video playback before accepting new uploads.
+
+## Explore
+
+- [Troubleshooting and tested environment](docs/troubleshooting.md) · [Deployment with custom domains](apps/docs/src/content/docs/despliegue.md)
+- [API reference on your installation](http://127.0.0.1:18080/docs) · [SDK](packages/sdk/README.md) · [Player](packages/player/README.md)
+- [Next.js example](examples/next/README.md) · [Payload CMS field](integrations/payload/README.md)
+- [Development and verification](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md)
+
+## Licensing
+
+Orilla Core is licensed under [AGPL-3.0-only](LICENSE). The [SDK](packages/sdk/LICENSE), [player](packages/player/LICENSE), [Next.js example](examples/next/LICENSE) and [Payload integration](integrations/payload/LICENSE) use MIT. The [Orilla marks](TRADEMARKS.md) are reserved. See the [license inventory](docs/licenses.md) for scope, exceptions and third-party notices.

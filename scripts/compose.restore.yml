@@ -1,0 +1,4 @@
+# A restored rehearsal must not deliver queued webhooks or email to the Internet.
+networks:
+  default:
+    internal: true

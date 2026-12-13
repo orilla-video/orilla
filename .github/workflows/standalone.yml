@@ -1,0 +1,83 @@
+name: Orilla Core
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  core:
+    name: Builds and Core tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install pinned tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install --global pnpm@11.26.0
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - name: Check packages and application builds
+        run: |
+          pnpm build:sdk
+          pnpm build:player
+          pnpm typecheck
+          pnpm check:architecture
+          pnpm format:check
+          pnpm build:server
+          pnpm build:web
+          pnpm build:embed
+          pnpm check:sdk
+          pnpm check:player
+          pnpm check:sites
+          pnpm build:site
+          pnpm build:docs
+      - name: Test with isolated PostgreSQL and object storage
+        run: |
+          set -euo pipefail
+          umask 077
+          test ! -e .local/runtime.json
+          pnpm setup:local
+          docker compose --env-file .local/compose.env -p "core-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -f compose.yml up --wait --wait-timeout 120
+          curl --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused --max-time 3 http://127.0.0.1:8338/ -o /dev/null
+          pnpm migrate
+          # Keep assertion data, HTTP URLs and credentials out of runner logs.
+          if ! pnpm test >.local/test.log 2>&1; then
+            grep -Eo 'tests/[A-Za-z0-9_/-]+\.test\.ts' .local/test.log | sort -u
+            exit 1
+          fi
+          echo "Core tests passed, including managed authorization and quota policy."
+          # The entire GitHub-hosted VM, including its volumes, is disposable.
+
+  standalone:
+    name: Compose, Chromium HLS and recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install verification prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg openssl curl
+          npm install --global pnpm@11.26.0
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify:standalone

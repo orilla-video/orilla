@@ -1,0 +1,6 @@
+/* usage: base styles. Responsive overrides follow the complete phase. */
+
+.usage-page td small {
+  display: block;
+  margin-top: 4px;
+}

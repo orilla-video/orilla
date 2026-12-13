@@ -1,0 +1,189 @@
+/* administration: base styles. Responsive overrides follow the complete phase. */
+
+.stack-form {
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+  margin-top: 20px;
+}
+.stack-form label,
+.inline-form label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.stack-form > button {
+  justify-self: start;
+}
+.stack-form .wide {
+  justify-self: stretch;
+}
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.admin-main {
+  max-width: 1400px;
+}
+.admin-section {
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+.admin-section h2,
+.secret-panel h2 {
+  font-size: 19px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.admin-section > p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.management-list {
+  margin-top: 18px;
+}
+.management-row {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.management-row > div:first-child {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.management-row strong {
+  font-size: 14px;
+}
+.management-row span,
+.management-row small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.management-row code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.row-actions,
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.row-actions {
+  flex-shrink: 0;
+}
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  margin-top: 24px;
+}
+.inline-form label {
+  flex: 1;
+  min-width: 160px;
+}
+.inline-form input {
+  width: 100%;
+}
+.scope-options {
+  display: grid;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.scope-options legend {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.scope-options label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 32px;
+}
+.scope-options input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.secret-panel {
+  padding: 24px;
+  background: #e8f2ee;
+  border-radius: 12px;
+  margin-bottom: 28px;
+}
+.secret-panel p {
+  font-size: 13px;
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+.secret-panel textarea {
+  width: 100%;
+  font:
+    12px/1.8 ui-monospace,
+    monospace;
+  padding: 12px;
+  border: 1px solid #becdc8;
+  border-radius: 6px;
+  resize: vertical;
+  background: #fff;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+.inline-confirm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: 400px;
+}
+.inline-confirm > span {
+  flex-basis: 100%;
+}
+.inline-confirm button {
+  font-size: 12px;
+}
+.metadata-form .row-actions {
+  flex-wrap: wrap;
+}
+.track-confirm .row-actions {
+  margin-top: 12px;
+}
+.poster-form .row-actions {
+  flex-wrap: wrap;
+}
+.downloads-section .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.clip-editor .row-actions,
+.clip-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.mfa-qr {
+  max-width: 100%;
+  height: auto;
+}
+.mfa-recovery {
+  max-width: 560px;
+  margin-top: 24px;
+}
+.mfa-recovery-ack label {
+  min-height: 44px;
+}

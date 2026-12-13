@@ -1,0 +1,7 @@
+---
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<a href="/" class:list={['brand', { compact }]} aria-label="Orilla home">
+  <img src="/brand/orilla-logo-white.svg" alt="Orilla" width="143" height="32" decoding="async" />
+</a>

@@ -1,0 +1,73 @@
+rule_files: [../infra/observability/orilla-rules.yml]
+evaluation_interval: 1m
+tests:
+  - name: admission blockage fires only after its attention window
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-worker-progress",instance="worker"}
+        values: 1x5
+      - series: orilla_worker_media_admission_enabled{job="orilla-worker-progress",instance="worker",service="video"}
+        values: 1x5
+      - series: orilla_worker_media_admission_allowed{job="orilla-worker-progress",instance="worker",service="video"}
+        values: 0x5
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: OrillaWorkerMediaAdmissionPaused
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaWorkerMediaAdmissionPaused
+        exp_alerts:
+          - exp_labels:
+              job: orilla-worker-progress
+              instance: worker
+              service: video
+              severity: warning
+            exp_annotations:
+              summary: Temporary storage admission has paused new heavy media work
+  - name: recovered capacity clears pending admission attention
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-worker-progress",instance="worker"}
+        values: 1x5
+      - series: orilla_worker_media_admission_enabled{job="orilla-worker-progress",instance="worker",service="video"}
+        values: 1x5
+      - series: orilla_worker_media_admission_allowed{job="orilla-worker-progress",instance="worker",service="video"}
+        values: 0x1 1x3
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaWorkerMediaAdmissionPaused
+        exp_alerts: []
+  - name: disabled guard and down target do not create admission attention
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-worker-progress",instance="disabled"}
+        values: 1x5
+      - series: orilla_worker_media_admission_enabled{job="orilla-worker-progress",instance="disabled",service="video"}
+        values: 0x5
+      - series: orilla_worker_media_admission_allowed{job="orilla-worker-progress",instance="disabled",service="video"}
+        values: 0x5
+      - series: up{job="orilla-worker-progress",instance="down"}
+        values: 0x5
+      - series: orilla_worker_media_admission_enabled{job="orilla-worker-progress",instance="down",service="video"}
+        values: 1x5
+      - series: orilla_worker_media_admission_allowed{job="orilla-worker-progress",instance="down",service="video"}
+        values: 0x5
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaWorkerMediaAdmissionPaused
+        exp_alerts: []
+  - name: allowance and enablement cannot be borrowed from another worker
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-worker-progress",instance="enabled"}
+        values: 1x5
+      - series: orilla_worker_media_admission_enabled{job="orilla-worker-progress",instance="enabled",service="video"}
+        values: 1x5
+      - series: up{job="orilla-worker-progress",instance="other"}
+        values: 1x5
+      - series: orilla_worker_media_admission_allowed{job="orilla-worker-progress",instance="other",service="video"}
+        values: 0x5
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaWorkerMediaAdmissionPaused
+        exp_alerts: []

@@ -1,0 +1,34 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+storage:
+  tsdb:
+    retention:
+      time: 15d
+      size: 1GB
+rule_files:
+  - /etc/prometheus/orilla-rules.yml
+scrape_configs:
+  - job_name: orilla-operations
+    scrape_timeout: 15s
+    authorization:
+      credentials_file: /run/secrets/operations_metrics_token
+    static_configs:
+      - targets: [operations-metrics:9464]
+  - job_name: orilla-worker-progress
+    scrape_timeout: 5s
+    authorization:
+      credentials_file: /run/secrets/operations_metrics_token
+    static_configs:
+      - targets: [worker:9465, webhooks:9465]
+  - job_name: orilla-storage
+    scrape_timeout: 5s
+    static_configs:
+      - targets: [seaweedfs:9324]
+    metric_relabel_configs:
+      # One fixed production data path only; discard all bucket/object/volume families.
+      - source_labels: [__name__, name, type]
+        regex: "SeaweedFS_volumeServer_resource;/data;(all|avail|free|used)|SeaweedFS_volumeServer_disk_error_status;/data;error|SeaweedFS_(master_(is_leader|pick_for_write_error)|volumeServer_(start_time_seconds|max_volumes|storage_io_error_total|file_read_failures|file_write_failures));;"
+        action: keep
+      - action: labelkeep
+        regex: __name__|job|instance|type

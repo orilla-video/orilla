@@ -1,0 +1,210 @@
+groups:
+  - name: orilla-storage-recovery
+    rules:
+      - alert: OrillaStorageRecoveryObservationUnavailable
+        expr: orilla_storage_recovery_collection_success == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          { summary: "Durable storage receipt observation is unavailable" }
+      - alert: OrillaMultipartCleanupCheckOverdue
+        expr: |
+          (orilla_storage_recovery_oldest_multipart_due_seconds >= on(job,instance) orilla_operations_max_wait_seconds)
+          and on(job,instance) (orilla_storage_recovery_collection_success == 1)
+          and on(job,instance) (up{job="orilla-operations"} == 1)
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Known multipart cleanup checks exceed the schedule-ready attention threshold",
+          }
+  - name: orilla-api-readiness
+    rules:
+      - alert: OrillaApiReadinessUnavailable
+        expr: |
+          (orilla_api_readiness_success{job="orilla-operations"} == 0)
+          and on(job,instance)
+          ((time() - orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations"} >= 0)
+           and (time() - orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations"} <= 90))
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          { summary: "Configured API readiness endpoint reports unavailable" }
+      - alert: OrillaApiReadinessObservationMissing
+        expr: |
+          (up{job="orilla-operations"} == 1)
+          unless on(job,instance)
+          (((orilla_api_readiness_success{job="orilla-operations"} == 0)
+            or (orilla_api_readiness_success{job="orilla-operations"} == 1))
+           and on(job,instance)
+           ((time() - orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations"} >= 0)
+            and (time() - orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations"} <= 90)))
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          { summary: "API readiness observation is missing or stale" }
+  - name: orilla-storage-inventory
+    rules:
+      - alert: OrillaStorageInventoryUnavailable
+        expr: orilla_storage_inventory_collection_success == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          { summary: "Scheduled storage inventory observation is unavailable" }
+      - alert: OrillaStorageMeasurementOld
+        expr: orilla_storage_inventory_oldest_measurement_seconds > orilla_storage_inventory_freshness_seconds
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "A scheduled last-complete storage measurement exceeds the freshness window",
+          }
+      - alert: OrillaStorageScanErrors
+        expr: orilla_storage_inventory_scan_assets{state=~"partial|error"} > 0
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Scheduled storage inventory has persistent incomplete scan results",
+          }
+  - name: orilla-worker-progress
+    rules:
+      - alert: OrillaWorkerProgressTargetDown
+        expr: up{job="orilla-worker-progress"} == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "Worker progress endpoint cannot be scraped" }
+      - alert: OrillaWorkerProgressNotReady
+        expr: orilla_worker_progress_ready == 0
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          { summary: "Local worker progress predicate does not pass" }
+  - name: orilla-operations
+    rules:
+      - alert: OrillaOperationsTargetDown
+        expr: up{job="orilla-operations"} == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "Operations exporter cannot be scraped" }
+      - alert: OrillaOperationsObservationUnavailable
+        expr: orilla_operations_collection_success == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          { summary: "Operations database observation is unavailable" }
+      - alert: OrillaOperationsSnapshotStale
+        expr: time() - orilla_operations_observed_timestamp_seconds > 120
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "Operations database snapshot is stale" }
+      - alert: OrillaQueueMissing
+        expr: orilla_operations_queue_registered == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "Expected video queue is missing" }
+      - alert: OrillaQueueReadyWait
+        expr: orilla_operations_queue_oldest_ready_seconds >= on(job,instance) group_left orilla_operations_max_wait_seconds
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Schedule-ready video work exceeds the attention threshold",
+          }
+      - alert: OrillaQueueLeaseExpired
+        expr: orilla_operations_queue_expired_active_leases > 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Active video work has an expired runtime or heartbeat lease",
+          }
+      - alert: OrillaBrokerRegistrationsMissing
+        expr: orilla_operations_broker_instances{state="live"} == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "No recent broker registration; consumer health requires separate checks",
+          }
+      - alert: OrillaNotificationTerminalFailure
+        expr: orilla_operations_deliveries{state=~"exhausted|terminal_failed"} > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Notification work has exhausted retries or failed terminally",
+          }
+      - alert: OrillaDeliveryReadyWait
+        expr: orilla_operations_delivery_oldest_ready_seconds >= on(job,instance) group_left orilla_operations_max_wait_seconds
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Delivery work exceeds the schedule-ready attention threshold",
+          }
+  - name: orilla-worker-temporary-storage
+    rules:
+      - alert: OrillaWorkerMediaAdmissionPaused
+        expr: |
+          (orilla_worker_media_admission_allowed{job="orilla-worker-progress",service="video"} == 0)
+          and on(job,instance,service)
+          (orilla_worker_media_admission_enabled{job="orilla-worker-progress",service="video"} == 1)
+          and on(job,instance) (up{job="orilla-worker-progress"} == 1)
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Temporary storage admission has paused new heavy media work",
+          }
+      - alert: OrillaWorkerTemporaryStorageUnavailable
+        expr: orilla_worker_temporary_storage_collection_success == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          { summary: "Worker temporary filesystem observation is unavailable" }
+      - alert: OrillaWorkerTemporarySpaceLow
+        expr: orilla_worker_temporary_storage_bytes{kind="available"} / ignoring(kind) orilla_worker_temporary_storage_bytes{kind="capacity"} < 0.1
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Worker temporary filesystem has less than ten percent available bytes",
+          }
+      - alert: OrillaWorkerTemporaryInodesLow
+        expr: orilla_worker_temporary_storage_inodes{kind="free"} / ignoring(kind) orilla_worker_temporary_storage_inodes{kind="capacity"} < 0.1
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Worker temporary filesystem has less than ten percent free inodes",
+          }
+  - name: orilla-native-storage
+    rules:
+      - alert: OrillaStorageTargetDown
+        expr: up{job="orilla-storage"} == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          { summary: "Native storage metrics target cannot be scraped" }
+      - alert: OrillaStorageDiskObservationMissing
+        expr: (up{job="orilla-storage"} == 1) unless on(job,instance) ((SeaweedFS_volumeServer_resource{type="all"} > 0) and ignoring(type) SeaweedFS_volumeServer_resource{type="avail"})
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Native storage metrics omit usable objects-disk readings",
+          }
+      - alert: OrillaStorageSpaceLow
+        expr: (SeaweedFS_volumeServer_resource{type="avail"} / ignoring(type) SeaweedFS_volumeServer_resource{type="all"} < 0.1) and ignoring(type) (SeaweedFS_volumeServer_resource{type="all"} > 0)
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Objects filesystem has less than ten percent available bytes",
+          }
+      - alert: OrillaStorageDiskError
+        expr: SeaweedFS_volumeServer_disk_error_status > 0
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "Native storage reports an objects-disk error" }

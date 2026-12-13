@@ -1,0 +1,4 @@
+---
+const api = (import.meta.env.PUBLIC_API_URL || 'http://127.0.0.1:4321').replace(/\/$/, '');
+---
+<p><a href={`${api}/docs`}>Open Swagger for my installation</a> · <a href={`${api}/openapi.json`}>View OpenAPI for my installation</a></p>

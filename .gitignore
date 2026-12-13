@@ -1,0 +1,33 @@
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+test-results*/
+playwright-report/
+coverage/
+*.tsbuildinfo
+*.tgz
+*.log
+
+# Runtime configuration and credentials
+.local
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+
+# Local tooling and operating system files
+.codex/
+.superpowers/
+**/.impeccable/review/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+.worktrees/

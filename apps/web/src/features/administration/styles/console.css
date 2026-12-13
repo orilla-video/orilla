@@ -1,0 +1,14 @@
+/* administration: console styles. Responsive overrides follow the complete phase. */
+
+.main,
+.admin-main {
+  max-width: none;
+  margin-left: var(--rail-width);
+  padding: 44px 48px 28px;
+  min-width: 0;
+}
+.detail-body .stack-form,
+.detail-body .sharing-options,
+.detail-body .metadata-form {
+  max-width: 800px;
+}

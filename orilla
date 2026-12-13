@@ -1,0 +1,259 @@
+#!/bin/sh
+# Keep host dependencies small. Never source deployment files or pass secrets in argv.
+set -eu
+umask 077
+cd -P "$(dirname "$0")"
+die() { echo "Orilla: $*" >&2; exit 1; }
+action=${1:-help}
+case "$action" in
+  help|-h|--help)
+    cat <<'HELP'
+./orilla up       Build this checkout and initialize or update Core
+./orilla status   Show services (init should exit with code 0)
+./orilla logs     Show recent application logs
+./orilla stop     Stop services, keeping data
+./orilla start    Start the installed images
+./orilla doctor   Check local engine, configuration and service health
+./orilla backup DATA KEYS    Cold backup to two new absolute paths
+./orilla restore DATA KEYS   Restore in a fresh checkout
+For a new install set ORILLA_PORT=18080 and ORILLA_S3_PORT=18338 as needed.
+HELP
+    exit 0 ;;
+  up|start|stop|logs|doctor|status) [ "$#" = 1 ] || die "Run ./orilla help." ;;
+  backup|restore) [ "$#" = 3 ] || die "Run ./orilla help." ;;
+  *) die "Unknown command. Run ./orilla help." ;;
+esac
+shift
+state=.local/orilla
+runtime=${ORILLA_ENGINE:-docker}
+inode_floor=1024
+unset BUILDKIT_HOST BUILDX_BUILDER DOCKER_TLS_VERIFY DOCKER_CERT_PATH
+unset DOCKER_HOST DOCKER_CONTEXT CONTAINER_HOST CONTAINER_CONNECTION DOCKER_CONFIG
+engine() {
+  case "$runtime" in
+    docker) docker --context default "$@" ;;
+    podman) podman --remote=false "$@" ;;
+  esac
+}
+# Explicit env-file plus a clean process environment prevents shell overrides and
+# implicit .env files from redirecting the database, origins or administration.
+provider() {
+  if [ "$runtime" = podman ]; then
+    env -i WORKER_MIN_TEMPORARY_INODES="${inode_floor:-1024}" HOME="$HOME" PATH="$PATH" DOCKER_HOST="unix://$socket" docker-compose "$@"
+  else
+    env -i WORKER_MIN_TEMPORARY_INODES="${inode_floor:-1024}" HOME="$HOME" PATH="$PATH" docker --context default compose "$@"
+  fi
+}
+compose() {
+  if [ -f "$state/isolated" ]; then set -- -f scripts/compose.restore.yml "$@"; fi
+  provider -p "$project" --env-file "$state/compose.env" -f compose.production.yml "$@"
+}
+case "$runtime" in
+  docker) command -v docker >/dev/null || die "Install Docker with Compose v2, or see the Podman instructions." ;;
+  podman)
+    socket=${XDG_RUNTIME_DIR:?Rootless Podman requires XDG_RUNTIME_DIR}/podman/podman.sock
+    [ -S "$socket" ] && [ -O "$socket" ] || die "Start the local user podman.socket."
+    ;;
+  *) die "Choose docker or podman." ;;
+esac
+engine info >/dev/null 2>&1 || die "Start your local $runtime engine."
+provider version >/dev/null 2>&1 || die "Install Docker Compose v2."
+for tool in curl openssl; do command -v "$tool" >/dev/null || die "Install $tool."; done
+[ ! -L .local ] || die ".local must not be a symlink."
+mkdir -p .local
+private() {
+  [ ! -L "$1" ] && [ -O "$1" ] && [ -n "$(find "$1" -prune -perm "$2" -print)" ] ||
+    die "Expected owner-only permissions ($2) and current user ownership at $1."
+}
+private .local 700
+mkdir .local/orilla.lock 2>/dev/null || die "Another operation is in progress. Check .local/orilla.lock before retrying."
+trap 'rmdir .local/orilla.lock' EXIT
+trap 'exit 1' HUP INT TERM
+
+fingerprint() {
+  (
+    cd "$state"
+    set -- owner deployment.json credentials.json compose.env s3.json
+    if [ -f isolated ]; then set -- "$@" isolated; fi
+    openssl dgst -sha256 "$@"
+  )
+}
+seal_config() { fingerprint > "$state/checksums"; }
+container_id() {
+  engine ps -aq --filter "label=com.docker.compose.project=$project" --filter "label=com.docker.compose.service=$1"
+}
+ensure_new() {
+  for resource in volume network; do
+    existing=$(engine "$resource" ls --format '{{.Name}}')
+    if echo "$existing" | grep -q "^${project}_"; then die "Project resources already exist."; fi
+  done
+  existing=$(engine ps -aq --filter "label=com.docker.compose.project=$project")
+  [ -z "$existing" ] || die "Project already exists."
+  for target in app storage gateway; do
+    if engine image inspect "localhost/orilla-$target:$project" >/dev/null 2>&1; then die "Image already exists."; fi
+  done
+}
+port() {
+  case "$1" in ''|0*|*[!0-9]*) die "Invalid port." ;; esac
+  [ "$1" -ge 1024 ] && [ "$1" -le 65535 ] || die "Use ports from 1024 to 65535."
+}
+generate() {
+  app=${ORILLA_PORT:-18080}
+  s3=${ORILLA_S3_PORT:-18338}
+  port "$app"; port "$s3"
+  [ "$app" != "$s3" ] || die "Use distinct ports."
+  [ ! -e .local/orilla-project ] && [ ! -L .local/orilla-project ] || die "Missing installation state. Restore your configuration."
+  nonce=$(openssl rand -hex 12)
+  project=orilla-$nonce
+  ensure_new
+  image=$(sed -n 's/^ARG NODE_IMAGE=//p' Dockerfile)
+  uid_gid=$(id -u):$(id -g)
+  if [ "$runtime" = podman ] || engine info --format '{{json .SecurityOptions}}' | grep -q rootless; then uid_gid=0:0; fi
+  # Verify that the engine can bind both ports before saving any configuration.
+  engine run --rm -p "127.0.0.1:$app:8080" -p "127.0.0.1:$s3:8333" "$image" node --version >/dev/null ||
+    die "Check access to the Node image and availability of ports $app and $s3."
+  stage=$(mktemp -d "$PWD/.local/setup.XXXXXXXX")
+  engine run --rm -i --network none --user "$uid_gid" -v "$stage:/setup:Z" -w /setup "$image" \
+    node --experimental-strip-types --input-type=module-typescript - --launcher --name "$project" \
+    --app-port "$app" --s3-port "$s3" <scripts/setup-deployment.ts >/dev/null ||
+    die "Setup failed. Check bind mount permissions in $stage."
+  dir=$stage/.local/deployments/$project
+  printf '%s\n%s\n' "$PWD" "$runtime" > "$dir/owner"
+  mv "$dir" "$state"
+  rmdir "$stage/.local/deployments" "$stage/.local" "$stage"
+  seal_config
+  printf '%s\n' "$project" >.local/orilla-project
+}
+configure() {
+  if [ ! -e "$state" ] && [ ! -L "$state" ]; then
+    case "$action" in
+      up|restore) generate ;;
+      doctor) echo "Local engine and Compose available. Run ./orilla up."; exit 0 ;;
+      *) die "No installation here. Run ./orilla up." ;;
+    esac
+  fi
+  private "$state" 700
+  case "$action" in
+    stop|logs|status) ;;
+    *) [ ! -e "$state/restore-pending" ] || die "Incomplete restore. Retry in a fresh checkout." ;;
+  esac
+  for file in owner checksums deployment.json credentials.json compose.env s3.json; do
+    [ -f "$state/$file" ] || die "Incomplete configuration. Restore the original files."
+    private "$state/$file" 600
+  done
+  [ "$(cat "$state/owner")" = "$(printf '%s\n%s' "$PWD" "$runtime")" ] || die "Different checkout or engine. Use the original installation."
+  [ "$(fingerprint)" = "$(cat "$state/checksums")" ] || die "Configuration changed. Restore the original files."
+  project=$(sed -n 's/^DEPLOYMENT_NAME=//p' "$state/compose.env")
+  echo "$project" | grep -Eq '^orilla-[a-f0-9]{24}$' || die "Unexpected project name."
+  app=$(sed -n 's/^APP_PORT=//p' "$state/compose.env")
+  s3=$(sed -n 's/^S3_PORT=//p' "$state/compose.env")
+  [ "${ORILLA_PORT:-$app}" = "$app" ] && [ "${ORILLA_S3_PORT:-$s3}" = "$s3" ] || die "Port settings differ. Existing configuration preserved."
+  if [ -e .local/orilla-project ] || [ -L .local/orilla-project ]; then
+    [ -f .local/orilla-project ] || die "Invalid installation marker."
+    private .local/orilla-project 600
+    [ "$(cat .local/orilla-project)" = "$project" ] || die "Installation identity mismatch."
+  fi
+  if engine network inspect "${project}_default" >/dev/null 2>&1; then
+    [ "$(engine network inspect --format '{{index .Labels "com.docker.compose.project"}}' "${project}_default")" = "$project" ] || die "Foreign network."
+  fi
+  ids=$(engine ps -aq --filter "label=com.docker.compose.project=$project")
+  for cid in $ids; do
+    [ "$(engine inspect --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$cid")" = "$PWD" ] || die "Project belongs to another checkout."
+  done
+  for volume in postgres-data objects worker-scratch; do
+    name=${project}_$volume
+    if engine volume inspect "$name" >/dev/null 2>&1; then
+      [ "$(engine volume inspect --format '{{index .Labels "com.docker.compose.project"}}' "$name")" = "$project" ] || die "Foreign volume."
+    elif [ -f "$state/installed" ] && [ "$volume" != worker-scratch ]; then
+      die "Missing data volume. Check the engine and recover from backup."
+    fi
+  done
+}
+
+build_images() {
+  # A failed build may already have replaced one tag. Never run init with
+  # that partial set of images, even if the previous stack is still healthy.
+  : >"$state/build-pending"
+  for target in app gateway storage; do
+    engine build --target "$target" -t "localhost/orilla-$target:$project" .
+  done
+  rm "$state/build-pending"
+}
+running() {
+  id=$(container_id "$1")
+  [ -n "$id" ] && [ "$(engine inspect --format '{{.State.Status}}' "$id")" = running ]
+}
+healthy() {
+  running "$1" && [ "$(engine inspect --format '{{.State.Health.Status}}' "$id")" = healthy ]
+}
+initialized() {
+  init_id=$(container_id init)
+  [ -n "$init_id" ] && [ "$(engine inspect --format '{{.State.Status}}:{{.State.ExitCode}}' "$init_id")" = exited:0 ]
+}
+ready() {
+  initialized && running seaweedfs && healthy postgres && healthy api &&
+    healthy worker && healthy webhooks && healthy gateway &&
+    curl -qfs --noproxy '*' --max-time 3 "http://127.0.0.1:$app/health/ready" >/dev/null
+}
+wait_ready() {
+  deadline=$(($(date +%s)+150))
+  until ready; do
+    [ "$(date +%s)" -lt "$deadline" ] || die "Services failed readiness. Run ./orilla status and ./orilla logs."
+    sleep 2
+  done
+}
+up() {
+  # Run one phase at a time so a failed migration never starts a new writer.
+  # A previous failed deployment may have workers but no API container.
+  compose stop gateway api worker webhooks
+  compose up -d --no-build --no-deps postgres seaweedfs
+  compose up -d --no-build --no-deps --force-recreate init
+  deadline=$(($(date +%s)+150))
+  init_id=$(container_id init)
+  while :; do
+    case $(engine inspect --format '{{.State.Status}}:{{.State.ExitCode}}' "$init_id") in
+      exited:0) break ;;
+      running:*|created:*|stopping:*|stopped:*|initialized:*|configured:*) ;;
+      *) die "Initialization failed. Check ./orilla logs before retrying up." ;;
+    esac
+    [ "$(date +%s)" -lt "$deadline" ] || die "Initialization timed out. Check ./orilla logs."
+    sleep 1
+  done
+  # Btrfs allocates inodes dynamically. Check the actual scratch mount and
+  # keep the byte floor on every filesystem. Unknown readings fail closed.
+  compose up --no-start --no-build --no-deps worker
+  inode_floor=$(engine run --rm --network none --read-only \
+    -v "${project}_worker-scratch:/work:ro" "localhost/orilla-app:$project" \
+    node -e '
+      const s = require("node:fs").statfsSync("/work", {bigint:true});
+      const dynamic = s.files === 0n && BigInt.asUintN(32,s.type) === 0x9123683en;
+      if ((!dynamic && s.ffree < 1024n) || s.bavail*s.bsize < 1073741824n)
+        throw Error("Worker scratch requires 1 GiB free and 1024 available inodes.");
+      console.log(dynamic ? 0 : 1024);
+    ') || die "Check available worker storage."
+  compose up -d --no-build --no-deps api worker webhooks
+  compose up -d --no-build --no-deps gateway || die "Check whether ports $app and $s3 are available."
+  wait_ready
+  touch "$state/installed"
+  echo "Dashboard http://127.0.0.1:$app"
+  echo "Initial credentials in $state/credentials.json"
+}
+case "$action" in
+  restore|backup) . ./scripts/orilla-recovery.sh ;;
+esac
+if [ "$action" = restore ]; then recovery_restore "$@"; exit; fi
+configure
+case "$action" in
+  up) build_images; up ;;
+  start)
+    [ ! -e "$state/build-pending" ] || die "Build incomplete. Retry ./orilla up."
+    up ;;
+  stop) compose stop ;;
+  status) compose ps -a ;;
+  logs)
+    echo "Treat logs as private. Review locally before sharing."
+    compose logs --tail 60 --no-color gateway api worker webhooks init ;;
+
+  doctor) ready || die "Not ready. Check ./orilla status and ./orilla logs."; echo "All services ready." ;;
+  backup) recovery_backup "$@" ;;
+esac

@@ -1,0 +1,15 @@
+/* Each phase loads shared rules, feature rules, then viewport overrides. */
+@import "../../shared/styles/base.css";
+@import "../../features/library/styles/base.css";
+@import "../../features/analytics/styles/base.css";
+@import "../../features/administration/styles/base.css";
+@import "../../features/auth/styles/base.css";
+@import "../../features/usage/styles/base.css";
+@import "./base-responsive.css";
+@import "../../shared/styles/console.css";
+@import "../../features/library/styles/console.css";
+@import "../../features/analytics/styles/console.css";
+@import "../../features/administration/styles/console.css";
+@import "../../features/auth/styles/console.css";
+@import "./console-responsive.css";
+@import "../../features/analytics/analytics-layout.css";

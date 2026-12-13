@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: docker.io/library/postgres:17
+    environment:
+      POSTGRES_USER: video
+      POSTGRES_DB: video
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run setup-local first}
+    ports: ["127.0.0.1:5548:5432"]
+    volumes: ["video-postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U video -d video"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  seaweedfs:
+    image: docker.io/chrislusf/seaweedfs:4.48
+    user: "0:0"
+    entrypoint: ["/bin/sh", "/bootstrap.sh"]
+    command:
+      [
+        "server",
+        "-dir=/data",
+        "-s3",
+        "-s3.port=8333",
+        "-s3.config=/tmp/video-s3.json",
+        "-ip=seaweedfs",
+        "-volume.max=10",
+      ]
+    ports: ["127.0.0.1:8338:8333"]
+    volumes:
+      - video-seaweed:/data
+      - ./.local/s3.json:/run/private/s3.json:ro,Z
+      - ./infra/seaweed-entrypoint.sh:/bootstrap.sh:ro,Z
+volumes:
+  video-postgres:
+  video-seaweed:

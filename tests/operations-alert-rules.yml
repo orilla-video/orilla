@@ -1,0 +1,847 @@
+rule_files: [../infra/observability/orilla-rules.yml]
+evaluation_interval: 1m
+tests:
+  - name: unknown bytes do not invent an old-measurement alert
+    interval: 1m
+    input_series:
+      - series: 'orilla_storage_inventory_assets{job="orilla-operations",instance="exporter",coverage="unknown"}'
+        values: "3x20"
+      - series: 'orilla_storage_inventory_freshness_seconds{job="orilla-operations",instance="exporter"}'
+        values: "1200x20"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: OrillaStorageMeasurementOld
+        exp_alerts: []
+  - name: unavailable storage and an old known measurement fire independently
+    interval: 1m
+    input_series:
+      - series: 'orilla_storage_inventory_collection_success{job="orilla-operations",instance="unavailable"}'
+        values: "0x10"
+      - series: 'orilla_storage_inventory_oldest_measurement_seconds{job="orilla-operations",instance="exporter"}'
+        values: "1201x10"
+      - series: 'orilla_storage_inventory_freshness_seconds{job="orilla-operations",instance="exporter"}'
+        values: "1200x10"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaStorageInventoryUnavailable
+        exp_alerts:
+          - exp_labels:
+              {
+                job: orilla-operations,
+                instance: unavailable,
+                severity: warning,
+              }
+            exp_annotations:
+              {
+                summary: "Scheduled storage inventory observation is unavailable",
+              }
+      - eval_time: 6m
+        alertname: OrillaStorageMeasurementOld
+        exp_alerts:
+          - exp_labels:
+              { job: orilla-operations, instance: exporter, severity: warning }
+            exp_annotations:
+              {
+                summary: "A scheduled last-complete storage measurement exceeds the freshness window",
+              }
+  - name: incomplete scans require sustained error results
+    interval: 1m
+    input_series:
+      - series: 'orilla_storage_inventory_scan_assets{job="orilla-operations",instance="exporter",state="error"}'
+        values: "1x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: OrillaStorageScanErrors
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: OrillaStorageScanErrors
+        exp_alerts:
+          - exp_labels:
+              {
+                job: orilla-operations,
+                instance: exporter,
+                state: error,
+                severity: warning,
+              }
+            exp_annotations:
+              {
+                summary: "Scheduled storage inventory has persistent incomplete scan results",
+              }
+  - name: worker progress must remain unready for a minute
+    interval: 30s
+    input_series:
+      - series: 'orilla_worker_progress_ready{job="orilla-worker-progress",instance="worker",service="video"}'
+        values: "0x8"
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: OrillaWorkerProgressNotReady
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: OrillaWorkerProgressNotReady
+        exp_alerts:
+          - exp_labels:
+              {
+                job: orilla-worker-progress,
+                instance: worker,
+                service: video,
+                severity: warning,
+              }
+            exp_annotations:
+              { summary: "Local worker progress predicate does not pass" }
+  - name: progressing workers do not fire readiness alerts
+    interval: 1m
+    input_series:
+      - series: 'orilla_worker_progress_ready{job="orilla-worker-progress",instance="webhooks",service="webhooks"}'
+        values: "1x8"
+      - series: 'up{job="orilla-worker-progress",instance="webhooks"}'
+        values: "1x8"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaWorkerProgressNotReady
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaWorkerProgressTargetDown
+        exp_alerts: []
+  - name: unreachable worker progress target is distinct from local readiness
+    interval: 1m
+    input_series:
+      - series: 'up{job="orilla-worker-progress",instance="worker"}'
+        values: "0x6"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaWorkerProgressTargetDown
+        exp_alerts:
+          - exp_labels:
+              {
+                job: orilla-worker-progress,
+                instance: worker,
+                severity: warning,
+              }
+            exp_annotations:
+              { summary: "Worker progress endpoint cannot be scraped" }
+  - name: queue wait uses attention threshold and waits for the configured duration
+    interval: 1m
+    input_series:
+      - series: 'orilla_operations_queue_oldest_ready_seconds{job="orilla-operations",instance="exporter",queue="encode"}'
+        values: "350x6"
+      - series: 'orilla_operations_max_wait_seconds{job="orilla-operations",instance="exporter"}'
+        values: "300x6"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: OrillaQueueReadyWait
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaQueueReadyWait
+        exp_alerts:
+          - exp_labels:
+              {
+                job: orilla-operations,
+                instance: exporter,
+                queue: encode,
+                severity: warning,
+              }
+            exp_annotations:
+              {
+                summary: "Schedule-ready video work exceeds the attention threshold",
+              }
+  - name: healthy collection and future deferred work do not create queue-wait alerts
+    interval: 1m
+    input_series:
+      - series: 'orilla_operations_collection_success{job="orilla-operations",instance="exporter"}'
+        values: "1x8"
+      - series: 'orilla_operations_queue_jobs{job="orilla-operations",instance="exporter",queue="encode",state="deferred"}'
+        values: "20x8"
+      - series: 'orilla_operations_max_wait_seconds{job="orilla-operations",instance="exporter"}'
+        values: "300x8"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaQueueReadyWait
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaOperationsObservationUnavailable
+        exp_alerts: []
+  - name: sustained unavailable observation and expired lease fire independently
+    interval: 1m
+    input_series:
+      - series: 'orilla_operations_collection_success{job="orilla-operations",instance="exporter"}'
+        values: "0x6"
+      - series: 'orilla_operations_queue_expired_active_leases{job="orilla-operations",instance="exporter",queue="encode"}'
+        values: "1x6"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaOperationsObservationUnavailable
+        exp_alerts:
+          - exp_labels:
+              { job: orilla-operations, instance: exporter, severity: warning }
+            exp_annotations:
+              { summary: "Operations database observation is unavailable" }
+      - eval_time: 3m
+        alertname: OrillaQueueLeaseExpired
+        exp_alerts:
+          - exp_labels:
+              {
+                job: orilla-operations,
+                instance: exporter,
+                queue: encode,
+                severity: warning,
+              }
+            exp_annotations:
+              {
+                summary: "Active video work has an expired runtime or heartbeat lease",
+              }
+  - name: missing target and queue require sustained failure
+    interval: 1m
+    input_series:
+      - series: 'up{job="orilla-operations",instance="exporter"}'
+        values: "0x6"
+      - series: 'orilla_operations_queue_registered{job="orilla-operations",instance="exporter",queue="encode"}'
+        values: "0x6"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaOperationsTargetDown
+        exp_alerts:
+          - exp_labels:
+              { job: orilla-operations, instance: exporter, severity: warning }
+            exp_annotations:
+              { summary: "Operations exporter cannot be scraped" }
+      - eval_time: 3m
+        alertname: OrillaQueueMissing
+        exp_alerts:
+          - exp_labels:
+              {
+                job: orilla-operations,
+                instance: exporter,
+                queue: encode,
+                severity: warning,
+              }
+            exp_annotations: { summary: "Expected video queue is missing" }
+  - name: broker absence and terminal delivery failures remain distinct from service health
+    interval: 1m
+    input_series:
+      - series: 'orilla_operations_broker_instances{job="orilla-operations",instance="exporter",state="live"}'
+        values: "0x8"
+      - series: 'orilla_operations_deliveries{job="orilla-operations",instance="exporter",kind="webhooks",state="exhausted"}'
+        values: "2x8"
+      - series: 'orilla_operations_delivery_oldest_ready_seconds{job="orilla-operations",instance="exporter",kind="webhooks"}'
+        values: "400x8"
+      - series: 'orilla_operations_max_wait_seconds{job="orilla-operations",instance="exporter"}'
+        values: "300x8"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaBrokerRegistrationsMissing
+        exp_alerts:
+          - exp_labels:
+              {
+                job: orilla-operations,
+                instance: exporter,
+                state: live,
+                severity: warning,
+              }
+            exp_annotations:
+              {
+                summary: "No recent broker registration; consumer health requires separate checks",
+              }
+      - eval_time: 6m
+        alertname: OrillaNotificationTerminalFailure
+        exp_alerts:
+          - exp_labels:
+              {
+                job: orilla-operations,
+                instance: exporter,
+                kind: webhooks,
+                state: exhausted,
+                severity: warning,
+              }
+            exp_annotations:
+              {
+                summary: "Notification work has exhausted retries or failed terminally",
+              }
+      - eval_time: 3m
+        alertname: OrillaDeliveryReadyWait
+        exp_alerts:
+          - exp_labels:
+              {
+                job: orilla-operations,
+                instance: exporter,
+                kind: webhooks,
+                severity: warning,
+              }
+            exp_annotations:
+              {
+                summary: "Delivery work exceeds the schedule-ready attention threshold",
+              }
+  - name: stale database clock is visible even when collection succeeds
+    interval: 1m
+    input_series:
+      - series: 'orilla_operations_observed_timestamp_seconds{job="orilla-operations",instance="exporter"}'
+        values: "0x8"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaOperationsSnapshotStale
+        exp_alerts:
+          - exp_labels:
+              { job: orilla-operations, instance: exporter, severity: warning }
+            exp_annotations:
+              { summary: "Operations database snapshot is stale" }
+  - name: temporary pressure uses available bytes and keeps worker instances separate
+    interval: 1m
+    input_series:
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="worker",service="video",kind="capacity"}
+        values: 100x10
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="worker",service="video",kind="free"}
+        values: 99x10
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="worker",service="video",kind="available"}
+        values: 9x10
+      - series: orilla_worker_temporary_storage_inodes{job="orilla-worker-progress",instance="worker",service="video",kind="capacity"}
+        values: 100x10
+      - series: orilla_worker_temporary_storage_inodes{job="orilla-worker-progress",instance="worker",service="video",kind="free"}
+        values: 9x10
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="webhooks",service="webhooks",kind="capacity"}
+        values: 1000x10
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="webhooks",service="webhooks",kind="available"}
+        values: 900x10
+      - series: orilla_worker_temporary_storage_inodes{job="orilla-worker-progress",instance="webhooks",service="webhooks",kind="capacity"}
+        values: 1000x10
+      - series: orilla_worker_temporary_storage_inodes{job="orilla-worker-progress",instance="webhooks",service="webhooks",kind="free"}
+        values: 900x10
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: OrillaWorkerTemporarySpaceLow
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: OrillaWorkerTemporaryInodesLow
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporarySpaceLow
+        exp_alerts:
+          - exp_labels:
+              job: orilla-worker-progress
+              instance: worker
+              service: video
+              severity: warning
+            exp_annotations:
+              summary: Worker temporary filesystem has less than ten percent available bytes
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporaryInodesLow
+        exp_alerts:
+          - exp_labels:
+              job: orilla-worker-progress
+              instance: worker
+              service: video
+              severity: warning
+            exp_annotations:
+              summary: Worker temporary filesystem has less than ten percent free inodes
+  - name: unknown filesystem data fires availability only and invents no pressure
+    interval: 1m
+    input_series:
+      - series: orilla_worker_temporary_storage_collection_success{job="orilla-worker-progress",instance="worker",service="video"}
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: OrillaWorkerTemporaryStorageUnavailable
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporaryStorageUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: orilla-worker-progress
+              instance: worker
+              service: video
+              severity: warning
+            exp_annotations:
+              summary: Worker temporary filesystem observation is unavailable
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporarySpaceLow
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporaryInodesLow
+        exp_alerts: []
+  - name: ten percent boundaries and unsupported inodes do not fire pressure alerts
+    interval: 1m
+    input_series:
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="worker",service="video",kind="capacity"}
+        values: 100x10
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="worker",service="video",kind="available"}
+        values: 10x10
+      - series: orilla_worker_temporary_storage_inodes{job="orilla-worker-progress",instance="worker",service="video",kind="capacity"}
+        values: 100x10
+      - series: orilla_worker_temporary_storage_inodes{job="orilla-worker-progress",instance="worker",service="video",kind="free"}
+        values: 10x10
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="webhooks",service="webhooks",kind="capacity"}
+        values: 100x10
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="webhooks",service="webhooks",kind="available"}
+        values: 50x10
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporarySpaceLow
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporaryInodesLow
+        exp_alerts: []
+  - name: temporary pressure that recovers before five minutes does not fire
+    interval: 1m
+    input_series:
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="worker",service="video",kind="capacity"}
+        values: 100x10
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="worker",service="video",kind="available"}
+        values: 9x2 50x7
+      - series: orilla_worker_temporary_storage_inodes{job="orilla-worker-progress",instance="worker",service="video",kind="capacity"}
+        values: 100x10
+      - series: orilla_worker_temporary_storage_inodes{job="orilla-worker-progress",instance="worker",service="video",kind="free"}
+        values: 9x2 50x7
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporarySpaceLow
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporaryInodesLow
+        exp_alerts: []
+  - name: measured zero available bytes and inodes fire pressure alerts
+    interval: 1m
+    input_series:
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="worker",service="video",kind="capacity"}
+        values: 100x10
+      - series: orilla_worker_temporary_storage_bytes{job="orilla-worker-progress",instance="worker",service="video",kind="available"}
+        values: "0x10"
+      - series: orilla_worker_temporary_storage_inodes{job="orilla-worker-progress",instance="worker",service="video",kind="capacity"}
+        values: 100x10
+      - series: orilla_worker_temporary_storage_inodes{job="orilla-worker-progress",instance="worker",service="video",kind="free"}
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporarySpaceLow
+        exp_alerts:
+          - exp_labels:
+              job: orilla-worker-progress
+              instance: worker
+              service: video
+              severity: warning
+            exp_annotations:
+              summary: Worker temporary filesystem has less than ten percent available bytes
+      - eval_time: 6m
+        alertname: OrillaWorkerTemporaryInodesLow
+        exp_alerts:
+          - exp_labels:
+              job: orilla-worker-progress
+              instance: worker
+              service: video
+              severity: warning
+            exp_annotations:
+              summary: Worker temporary filesystem has less than ten percent free inodes
+  - name: storage pressure uses available bytes and isolates storage instances
+    interval: 1m
+    input_series:
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="all"}
+        values: 100x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="free"}
+        values: 90x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="avail"}
+        values: 9x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="other",type="all"}
+        values: 1000x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="other",type="avail"}
+        values: 900x10
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: OrillaStorageSpaceLow
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaStorageSpaceLow
+        exp_alerts:
+          - exp_labels:
+              job: orilla-storage
+              instance: storage
+              severity: warning
+            exp_annotations:
+              summary: Objects filesystem has less than ten percent available bytes
+  - name: storage missing disk data is distinct from unreachable target
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-storage",instance="storage"}
+        values: 1x10
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: OrillaStorageDiskObservationMissing
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaStorageDiskObservationMissing
+        exp_alerts:
+          - exp_labels:
+              job: orilla-storage
+              instance: storage
+              severity: warning
+            exp_annotations:
+              summary: Native storage metrics omit usable objects-disk readings
+      - eval_time: 6m
+        alertname: OrillaStorageSpaceLow
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaStorageTargetDown
+        exp_alerts: []
+  - name: storage scrape failure does not invent missing capacity or disk pressure
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-storage",instance="storage"}
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaStorageTargetDown
+        exp_alerts:
+          - exp_labels:
+              job: orilla-storage
+              instance: storage
+              severity: warning
+            exp_annotations:
+              summary: Native storage metrics target cannot be scraped
+      - eval_time: 6m
+        alertname: OrillaStorageDiskObservationMissing
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaStorageSpaceLow
+        exp_alerts: []
+  - name: storage observed zero availability and disk error require sustained state
+    interval: 1m
+    input_series:
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="all"}
+        values: 100x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="avail"}
+        values: "0x10"
+      - series: SeaweedFS_volumeServer_disk_error_status{job="orilla-storage",instance="storage",type="error"}
+        values: 1x10
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: OrillaStorageDiskError
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaStorageDiskError
+        exp_alerts:
+          - exp_labels:
+              job: orilla-storage
+              instance: storage
+              type: error
+              severity: warning
+            exp_annotations:
+              summary: Native storage reports an objects-disk error
+      - eval_time: 6m
+        alertname: OrillaStorageSpaceLow
+        exp_alerts:
+          - exp_labels:
+              job: orilla-storage
+              instance: storage
+              severity: warning
+            exp_annotations:
+              summary: Objects filesystem has less than ten percent available bytes
+  - name: storage ten percent and invalid zero capacity do not imply healthy disk observation
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-storage",instance="storage"}
+        values: 1x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="all"}
+        values: "0x10"
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="avail"}
+        values: "0x10"
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="other",type="all"}
+        values: 100x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="other",type="avail"}
+        values: 10x10
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaStorageDiskObservationMissing
+        exp_alerts:
+          - exp_labels:
+              job: orilla-storage
+              instance: storage
+              severity: warning
+            exp_annotations:
+              summary: Native storage metrics omit usable objects-disk readings
+      - eval_time: 6m
+        alertname: OrillaStorageSpaceLow
+        exp_alerts: []
+  - name: storage pressure and errors recover before attention window
+    interval: 1m
+    input_series:
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="all"}
+        values: 100x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="avail"}
+        values: 9x2 50x7
+      - series: SeaweedFS_volumeServer_disk_error_status{job="orilla-storage",instance="storage",type="error"}
+        values: 1 0x9
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaStorageSpaceLow
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaStorageDiskError
+        exp_alerts: []
+  - name: storage capacity alone does not establish an available-byte observation
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-storage",instance="storage"}
+        values: 1x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="all"}
+        values: 100x10
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaStorageDiskObservationMissing
+        exp_alerts:
+          - exp_labels:
+              job: orilla-storage
+              instance: storage
+              severity: warning
+            exp_annotations:
+              summary: Native storage metrics omit usable objects-disk readings
+      - eval_time: 6m
+        alertname: OrillaStorageSpaceLow
+        exp_alerts: []
+  - name: storage complete healthy observation does not fire missing data or pressure
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-storage",instance="storage"}
+        values: 1x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="all"}
+        values: 100x10
+      - series: SeaweedFS_volumeServer_resource{job="orilla-storage",instance="storage",type="avail"}
+        values: 50x10
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaStorageDiskObservationMissing
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaStorageSpaceLow
+        exp_alerts: []
+
+  - name: API readiness fresh failure respects two minute window
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="exporter"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="exporter"}
+        values: "0x10"
+      - series: orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations",instance="exporter"}
+        values: 0+60x10
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: orilla-operations
+              instance: exporter
+              severity: warning
+            exp_annotations:
+              summary: Configured API readiness endpoint reports unavailable
+      - eval_time: 3m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts: []
+  - name: API readiness healthy is not unavailable or missing
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="exporter"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="exporter"}
+        values: 1x10
+      - series: orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations",instance="exporter"}
+        values: 0+60x10
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts: []
+  - name: API readiness missing success metric is unknown
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="exporter"}
+        values: 1x10
+      - series: orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations",instance="exporter"}
+        values: 0+60x10
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts:
+          - exp_labels:
+              job: orilla-operations
+              instance: exporter
+              severity: warning
+            exp_annotations:
+              summary: API readiness observation is missing or stale
+  - name: API readiness missing timestamp is unknown
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="exporter"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="exporter"}
+        values: 1x10
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts:
+          - exp_labels:
+              job: orilla-operations
+              instance: exporter
+              severity: warning
+            exp_annotations:
+              summary: API readiness observation is missing or stale
+  - name: API readiness stale failure is not a current failure
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="exporter"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="exporter"}
+        values: "0x10"
+      - series: orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations",instance="exporter"}
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts:
+          - exp_labels:
+              job: orilla-operations
+              instance: exporter
+              severity: warning
+            exp_annotations:
+              summary: API readiness observation is missing or stale
+  - name: API readiness future timestamp is unknown
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="exporter"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="exporter"}
+        values: "0x10"
+      - series: orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations",instance="exporter"}
+        values: 1000x10
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts:
+          - exp_labels:
+              job: orilla-operations
+              instance: exporter
+              severity: warning
+            exp_annotations:
+              summary: API readiness observation is missing or stale
+  - name: API readiness invalid boolean is unknown
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="exporter"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="exporter"}
+        values: 0.5x10
+      - series: orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations",instance="exporter"}
+        values: 0+60x10
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts:
+          - exp_labels:
+              job: orilla-operations
+              instance: exporter
+              severity: warning
+            exp_annotations:
+              summary: API readiness observation is missing or stale
+  - name: API readiness exporter down uses existing target alert
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="exporter"}
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts: []
+  - name: API readiness freshness cannot be borrowed from another instance
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="exporter"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="exporter"}
+        values: "0x10"
+      - series: up{job="orilla-operations",instance="donor"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="donor"}
+        values: 1x10
+      - series: orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations",instance="donor"}
+        values: 0+60x10
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts:
+          - exp_labels:
+              job: orilla-operations
+              instance: exporter
+              severity: warning
+            exp_annotations:
+              summary: API readiness observation is missing or stale
+  - name: API readiness recovery before window clears pending
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="exporter"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="exporter"}
+        values: 0x1 1x8
+      - series: orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations",instance="exporter"}
+        values: 0+60x10
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts: []
+  - name: API readiness ninety seconds inclusive boundary
+    interval: 1m
+    input_series:
+      - series: up{job="orilla-operations",instance="at-boundary"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="at-boundary"}
+        values: "0x10"
+      - series: orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations",instance="at-boundary"}
+        values: -90+60x10
+      - series: up{job="orilla-operations",instance="too-old"}
+        values: 1x10
+      - series: orilla_api_readiness_success{job="orilla-operations",instance="too-old"}
+        values: "0x10"
+      - series: orilla_api_readiness_observed_timestamp_seconds{job="orilla-operations",instance="too-old"}
+        values: -91+60x10
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrillaApiReadinessUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: orilla-operations
+              instance: at-boundary
+              severity: warning
+            exp_annotations:
+              summary: Configured API readiness endpoint reports unavailable
+      - eval_time: 3m
+        alertname: OrillaApiReadinessObservationMissing
+        exp_alerts:
+          - exp_labels:
+              job: orilla-operations
+              instance: too-old
+              severity: warning
+            exp_annotations:
+              summary: API readiness observation is missing or stale

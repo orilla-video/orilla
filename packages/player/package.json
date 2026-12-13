@@ -1,0 +1,45 @@
+{
+  "name": "@orilla-video/player",
+  "version": "0.1.2",
+  "license": "MIT",
+  "type": "module",
+  "description": "React and HTML player for Orilla video on demand",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "react",
+    "element",
+    "types",
+    "LICENSE",
+    "README.md",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./react/index.js"
+    },
+    "./element": {
+      "types": "./types/element.d.ts",
+      "import": "./element/orilla-player.js"
+    },
+    "./style.css": {
+      "types": "./types/style.css.d.ts",
+      "default": "./react/player.css"
+    }
+  },
+  "dependencies": {
+    "react-compiler-runtime": "1.0.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "sideEffects": [
+    "**/*.css",
+    "./element/orilla-player.js"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": ".",
+    "outDir": "build/server",
+    "noEmit": false,
+    "noEmitOnError": true,
+    "allowImportingTsExtensions": false,
+    "types": ["node"],
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": [
+    "apps/api/src",
+    "apps/worker/src",
+    "packages/core",
+    "packages/contracts",
+    "packages/data/src",
+    "packages/media",
+    "scripts/migrate.ts",
+    "packages/player/src/vite-env.d.ts",
+    "scripts/bootstrap-production.ts",
+    "scripts/check-runtime.ts",
+    "scripts/inspect-operations.ts",
+    "scripts/serve-operations-metrics.ts",
+    "scripts/operator-credential.ts"
+  ],
+  "exclude": ["node_modules", "dist", "build", "tests"]
+}

@@ -1,0 +1,111 @@
+/* auth: base styles. Responsive overrides follow the complete phase. */
+
+.connect-page {
+  max-width: 1280px;
+  margin: auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 35px 56px 24px;
+}
+.connect-brand {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.connect-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 100px;
+  align-items: center;
+  padding: 80px 0 100px;
+}
+.connect-intro h1 {
+  font-size: clamp(38px, 4.2vw, 57px);
+  letter-spacing: -0.03em;
+  line-height: 1.11;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+.connect-intro p {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 39ch;
+  line-height: 1.7;
+}
+.connect-form {
+  background: #fff;
+  border-radius: 12px;
+  padding: 36px;
+  border: 1px solid var(--line);
+  max-width: 430px;
+}
+.connect-form h2 {
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-bottom: 10px;
+}
+.connect-form > p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+.connect-form label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+.connect-form input {
+  width: 100%;
+  font-size: 14px;
+}
+.connect-form .primary {
+  margin-top: 24px;
+}
+.connect-form .error {
+  margin-top: 16px;
+}
+.connect-footer {
+  color: #627572;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  font-size: 12px;
+}
+.connect-form .stack-form .primary {
+  margin-top: 0;
+}
+.legacy-option {
+  margin-top: 24px;
+  min-height: 44px;
+}
+.recovery-links {
+  margin-top: 24px;
+}
+.legacy-return {
+  display: block;
+  min-height: 44px;
+  margin: 16px 24px 16px auto;
+  background: var(--paper);
+  padding: 12px;
+}
+.invite-page {
+  max-width: 640px;
+  margin: auto;
+  padding: 48px 24px;
+}
+.invite-page .connect-form {
+  margin-top: 40px;
+  max-width: none;
+}
+.invite-page h1 {
+  margin-bottom: 20px;
+  font-size: 26px;
+}
+.invite-page a {
+  display: inline-block;
+  margin-top: 24px;
+}

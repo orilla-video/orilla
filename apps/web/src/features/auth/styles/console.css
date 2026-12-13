@@ -1,0 +1,96 @@
+/* auth: console styles. Responsive overrides follow the complete phase. */
+
+.connect-page {
+  max-width: none;
+  padding: 0;
+  min-height: 100vh;
+  background: #eeeee6;
+}
+.connect-brand {
+  min-height: 80px;
+  padding: 22px 5vw;
+  color: #fff;
+  background: #242625;
+  border-bottom: 1px solid #41443e;
+}
+.connect-brand .local-label {
+  color: #d4d9cc;
+}
+.connect-layout {
+  width: 100%;
+  max-width: 1260px;
+  margin: auto;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 90px;
+  padding: 64px 40px 72px;
+}
+.connect-intro h1 {
+  font-size: 56px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  max-width: 12ch;
+}
+.connect-intro > p {
+  font-size: 15px;
+  max-width: 43ch;
+}
+.connect-features {
+  margin-top: 36px;
+}
+.connect-features > div {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 6px 14px;
+  padding: 18px 0;
+  border-top: 1px solid #ced3c4;
+}
+.connect-features svg {
+  margin-top: 3px;
+  color: #17665d;
+}
+.connect-features h2 {
+  font-size: 14px;
+  font-weight: 750;
+}
+.connect-features p {
+  grid-column: 2;
+  font-size: 12px;
+  max-width: 42ch;
+  line-height: 1.7;
+}
+.connect-form {
+  max-width: none;
+  border-radius: 20px;
+  padding: 44px 36px;
+  background: #fff;
+  border-color: #cfd3c6;
+}
+.connect-form h2 {
+  font-size: 28px;
+  font-weight: 750;
+}
+.connect-form .stack-form {
+  margin-top: 28px;
+}
+.connect-form input {
+  border-radius: 4px;
+}
+.connect-form .stack-form .primary,
+.connect-form .primary {
+  min-height: 50px;
+  border-radius: 28px;
+}
+.connect-form .legacy-option {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  font-size: 12px;
+}
+.connect-footer {
+  margin: 0 5vw;
+  padding: 18px 0 24px;
+  color: #5c6655;
+  border-top-color: #ced3c4;
+}

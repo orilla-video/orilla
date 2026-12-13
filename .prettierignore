@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+build
+dist
+**/dist
+**/.astro
+**/.impeccable
+.local
+playwright-report
+test-results
+pnpm-lock.yaml

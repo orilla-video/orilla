@@ -1,0 +1,117 @@
+rule_files: [../infra/observability/orilla-rules.yml]
+evaluation_interval: 1m
+tests:
+  - name: unavailable receipt observation requires sustained failure
+    interval: 1m
+    input_series:
+      - series: 'orilla_storage_recovery_collection_success{job="orilla-operations",instance="exporter"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: OrillaStorageRecoveryObservationUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: OrillaStorageRecoveryObservationUnavailable
+        exp_alerts:
+          - exp_labels:
+              { job: orilla-operations, instance: exporter, severity: warning }
+            exp_annotations:
+              { summary: "Durable storage receipt observation is unavailable" }
+  - name: schedule-ready multipart checks require a sustained delay
+    interval: 1m
+    input_series:
+      - series: 'orilla_storage_recovery_collection_success{job="orilla-operations",instance="exporter"}'
+        values: "1x10"
+      - series: 'orilla_storage_recovery_oldest_multipart_due_seconds{job="orilla-operations",instance="exporter"}'
+        values: "600x10"
+      - series: 'orilla_operations_max_wait_seconds{job="orilla-operations",instance="exporter"}'
+        values: "300x10"
+      - series: 'up{job="orilla-operations",instance="exporter"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: OrillaMultipartCleanupCheckOverdue
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: OrillaMultipartCleanupCheckOverdue
+        exp_alerts:
+          - exp_labels:
+              { job: orilla-operations, instance: exporter, severity: warning }
+            exp_annotations:
+              {
+                summary: "Known multipart cleanup checks exceed the schedule-ready attention threshold",
+              }
+  - name: deferred checks and ordinary unknown writers do not imply a stuck cleanup
+    interval: 1m
+    input_series:
+      - series: 'orilla_storage_recovery_collection_success{job="orilla-operations",instance="exporter"}'
+        values: "1x10"
+      - series: 'orilla_storage_recovery_write_receipts{job="orilla-operations",instance="exporter",state="unknown"}'
+        values: "4x10"
+      - series: 'orilla_storage_recovery_oldest_unknown_write_seconds{job="orilla-operations",instance="exporter"}'
+        values: "90000x10"
+      - series: 'orilla_storage_recovery_multipart_due_ids{job="orilla-operations",instance="exporter"}'
+        values: "0x10"
+      - series: 'orilla_operations_max_wait_seconds{job="orilla-operations",instance="exporter"}'
+        values: "300x10"
+      - series: 'up{job="orilla-operations",instance="exporter"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: OrillaMultipartCleanupCheckOverdue
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: OrillaStorageRecoveryObservationUnavailable
+        exp_alerts: []
+  - name: an old residual age cannot fire when collection or target is unavailable
+    interval: 1m
+    input_series:
+      - series: 'orilla_storage_recovery_collection_success{job="orilla-operations",instance="denied"}'
+        values: "0x10"
+      - series: 'orilla_storage_recovery_oldest_multipart_due_seconds{job="orilla-operations",instance="denied"}'
+        values: "600x10"
+      - series: 'orilla_operations_max_wait_seconds{job="orilla-operations",instance="denied"}'
+        values: "300x10"
+      - series: 'up{job="orilla-operations",instance="denied"}'
+        values: "1x10"
+      - series: 'orilla_storage_recovery_collection_success{job="orilla-operations",instance="down"}'
+        values: "1x10"
+      - series: 'orilla_storage_recovery_oldest_multipart_due_seconds{job="orilla-operations",instance="down"}'
+        values: "600x10"
+      - series: 'orilla_operations_max_wait_seconds{job="orilla-operations",instance="down"}'
+        values: "300x10"
+      - series: 'up{job="orilla-operations",instance="down"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: OrillaMultipartCleanupCheckOverdue
+        exp_alerts: []
+  - name: thresholds match the same observer instance
+    interval: 1m
+    input_series:
+      - series: 'orilla_storage_recovery_collection_success{job="orilla-operations",instance="high"}'
+        values: "1x10"
+      - series: 'orilla_storage_recovery_oldest_multipart_due_seconds{job="orilla-operations",instance="high"}'
+        values: "600x10"
+      - series: 'orilla_operations_max_wait_seconds{job="orilla-operations",instance="high"}'
+        values: "900x10"
+      - series: 'up{job="orilla-operations",instance="high"}'
+        values: "1x10"
+      - series: 'orilla_storage_recovery_collection_success{job="orilla-operations",instance="low"}'
+        values: "1x10"
+      - series: 'orilla_storage_recovery_oldest_multipart_due_seconds{job="orilla-operations",instance="low"}'
+        values: "600x10"
+      - series: 'orilla_operations_max_wait_seconds{job="orilla-operations",instance="low"}'
+        values: "300x10"
+      - series: 'up{job="orilla-operations",instance="low"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: OrillaMultipartCleanupCheckOverdue
+        exp_alerts:
+          - exp_labels:
+              { job: orilla-operations, instance: low, severity: warning }
+            exp_annotations:
+              {
+                summary: "Known multipart cleanup checks exceed the schedule-ready attention threshold",
+              }

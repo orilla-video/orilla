@@ -1,0 +1,7 @@
+---
+import DefaultFooter from '@astrojs/starlight/components/Footer.astro';
+const site = import.meta.env.PUBLIC_SITE_URL || 'http://127.0.0.1:5180';
+const app = import.meta.env.PUBLIC_APP_URL || 'http://127.0.0.1:5178';
+---
+<DefaultFooter {...Astro.props}><slot /></DefaultFooter>
+<nav class="docs-footer-links" aria-label="Orilla sites"><a href={site}>Orilla website</a><a href={app}>Open dashboard</a><a href="/getting-started/">Getting started</a></nav>

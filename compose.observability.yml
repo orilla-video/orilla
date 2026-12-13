@@ -1,0 +1,82 @@
+# Opt-in overlay. Does not publish ports or enable external alert routing.
+# Use together with compose.production.yml after preparing the two private files.
+services:
+  seaweedfs:
+    environment:
+      STORAGE_METRICS_ENABLED: "1"
+    networks: [default, operations-observability]
+  worker:
+    environment:
+      WORKER_METRICS_TOKEN_FILE: /run/secrets/operations_metrics_token
+      WORKER_METRICS_HOST: 0.0.0.0
+    secrets: [operations_metrics_token]
+    networks: [default, operations-observability]
+  webhooks:
+    environment:
+      WORKER_METRICS_TOKEN_FILE: /run/secrets/operations_metrics_token
+      WORKER_METRICS_HOST: 0.0.0.0
+    secrets: [operations_metrics_token]
+    networks: [default, operations-observability]
+  operations-metrics:
+    image: localhost/orilla-app:${DEPLOYMENT_NAME:-orilla}
+    pull_policy: never
+    user: "1000:1000"
+    command: [node, scripts/serve-operations-metrics.js]
+    environment:
+      OPERATIONS_METRICS_HOST: 0.0.0.0
+      OPERATIONS_METRICS_PORT: "9464"
+      OPERATIONS_METRICS_TOKEN_FILE: /run/secrets/operations_metrics_token
+      OPERATIONS_DATABASE_URL_FILE: /run/secrets/operations_database_url
+      OPERATIONS_API_READINESS_URL: http://api:4321/health/ready
+    secrets: [operations_metrics_token, operations_database_url]
+    networks: [default, operations-observability]
+    depends_on:
+      postgres: { condition: service_healthy }
+      init: { condition: service_completed_successfully }
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.25
+    mem_limit: 128m
+    pids_limit: 64
+    stop_grace_period: 20s
+    restart: unless-stopped
+
+  operations-prometheus:
+    image: docker.io/prom/prometheus:v3.15.0@sha256:86b17a25c2db1d16a61b16b3c8f336679eb19e26333d03e808da387206e40faa
+    # Match private-file owner used by the app; upstream TSDB directory is group-writable by65534.
+    user: "1000:65534"
+    command:
+      [
+        "--config.file=/etc/prometheus/prometheus.yml",
+        "--storage.tsdb.path=/prometheus",
+      ]
+    volumes:
+      - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/observability/orilla-rules.yml:/etc/prometheus/orilla-rules.yml:ro
+      - operations-metrics-data:/prometheus
+    secrets: [operations_metrics_token]
+    networks: [operations-observability]
+    depends_on: [operations-metrics, worker, webhooks, seaweedfs]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.5
+    mem_limit: 256m
+    pids_limit: 128
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+secrets:
+  operations_metrics_token:
+    file: ${OPERATIONS_METRICS_TOKEN_PATH:-./.local/observability/token}
+  operations_database_url:
+    file: ${OPERATIONS_DATABASE_URL_PATH:-./.local/observability/database-url}
+volumes:
+  operations-metrics-data:
+networks:
+  default: {}
+  operations-observability:
+    internal: true

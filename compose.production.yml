@@ -1,0 +1,213 @@
+# Production and Coolify use this same Compose file.
+# docker compose --env-file .local/deployments/orilla/compose.env -f compose.production.yml up --build -d
+name: ${DEPLOYMENT_NAME:-orilla}-production
+x-runtime-environment: &runtime-environment
+  NODE_ENV: production
+  API_HOST: 0.0.0.0
+  API_PORT: "4321"
+  ORILLA_ADMINISTRATION_MODE: ${ORILLA_ADMINISTRATION_MODE:-standalone}
+  ORILLA_INSTALLATION_ID: ${ORILLA_INSTALLATION_ID:-}
+  ORILLA_SOURCE_COMMIT: ${ORILLA_SOURCE_COMMIT:-development}
+  API_TRUST_PROXY_HOPS: ${API_TRUST_PROXY_HOPS:-1}
+  # API has no host port; trust only internal bridge peers and the configured hop count.
+  API_TRUSTED_PROXIES: ${API_TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
+  DATABASE_URL: postgresql://video:${POSTGRES_PASSWORD:?}@postgres:5432/video
+  S3_ENDPOINT: http://seaweedfs:8333
+  S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:?}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+  S3_BUCKET: video
+  SIGNING_SECRET: ${SIGNING_SECRET:?}
+  MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
+  NOTIFICATION_ENCRYPTION_KEY: ${NOTIFICATION_ENCRYPTION_KEY:-}
+  PUBLIC_URL: ${PUBLIC_URL:?}
+  WEB_ORIGIN: ${PUBLIC_URL:?}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_FROM: ${SMTP_FROM:-}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_TLS_MODE: ${SMTP_TLS_MODE:-starttls}
+  WEBHOOK_HISTORY_RETENTION_DAYS: ${WEBHOOK_HISTORY_RETENTION_DAYS:-90}
+  MEDIA_HISTORY_RETENTION_DAYS: ${MEDIA_HISTORY_RETENTION_DAYS:-90}
+
+x-application: &application
+  image: localhost/orilla-app:${DEPLOYMENT_NAME:-orilla}
+  # init builds this shared image before Coolify pulls the other services.
+  pull_policy: never
+  user: "1000:1000"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=64m,mode=1777"]
+  cpus: 1
+  mem_limit: 768m
+  pids_limit: 128
+  environment: *runtime-environment
+  stop_grace_period: 45s
+  restart: unless-stopped
+  depends_on:
+    init:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: docker.io/library/postgres:17@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
+    environment:
+      POSTGRES_USER: video
+      POSTGRES_DB: video
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    restart: unless-stopped
+    stop_grace_period: 120s
+    cpus: 1
+    mem_limit: 512m
+    pids_limit: 128
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U video -d video"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  seaweedfs:
+    image: localhost/orilla-storage:${DEPLOYMENT_NAME:-orilla}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: storage
+    user: "1000:1000"
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      # Go's soft budget leaves headroom under the 1-GiB container limit.
+      GOMEMLIMIT: 768MiB
+      STORAGE_MIN_FREE_PERCENT: ${STORAGE_MIN_FREE_PERCENT:-5}
+    command:
+      [
+        server,
+        -dir=/data,
+        -s3,
+        -s3.port=8333,
+        -s3.config=/tmp/video-s3.json,
+        -ip=seaweedfs,
+        -volume.max=10,
+      ]
+    volumes: [objects:/data]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m,mode=1777"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 1
+    mem_limit: 1g
+    pids_limit: 256
+    restart: unless-stopped
+    stop_grace_period: 60s
+
+  init:
+    <<: *application
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+      args:
+        SOURCE_COMMIT: ${ORILLA_SOURCE_COMMIT:-development}
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_started
+    environment:
+      <<: *runtime-environment
+      BOOTSTRAP_EMAIL: ${BOOTSTRAP_EMAIL:?}
+      BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD:?}
+      BOOTSTRAP_ENVIRONMENT_ID: ${BOOTSTRAP_ENVIRONMENT_ID:?}
+      BOOTSTRAP_TOKEN_ID: ${BOOTSTRAP_TOKEN_ID:?}
+      BOOTSTRAP_TOKEN_SECRET: ${BOOTSTRAP_TOKEN_SECRET:?}
+      BOOTSTRAP_API_KEY: ${BOOTSTRAP_API_KEY:?}
+    command:
+      [
+        /bin/sh,
+        -ec,
+        "node scripts/check-runtime.js --wait --allow-missing-bucket && node scripts/migrate.js && node scripts/bootstrap-production.js",
+      ]
+
+  api:
+    <<: *application
+    expose: ["4321"]
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          --input-type=module,
+          --eval,
+          "const r=await fetch('http://127.0.0.1:4321/health/ready',{signal:AbortSignal.timeout(3000)});if(!r.ok)process.exit(1)",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+
+  worker:
+    <<: *application
+    command: [node, apps/worker/src/index.js]
+    environment:
+      <<: *runtime-environment
+      TMPDIR: /work
+      WORKER_MEDIA_CONCURRENCY: ${WORKER_MEDIA_CONCURRENCY:-1}
+      WORKER_MIN_TEMPORARY_BYTES: ${WORKER_MIN_TEMPORARY_BYTES:-1073741824}
+      WORKER_MIN_TEMPORARY_INODES: ${WORKER_MIN_TEMPORARY_INODES:-1024}
+    volumes: [worker-scratch:/work]
+    cpus: 2
+    mem_limit: 2g
+    pids_limit: 256
+    healthcheck:
+      test: [CMD, node, scripts/check-runtime.js, --worker=video]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  webhooks:
+    <<: *application
+    command: [node, apps/worker/src/webhooks.js]
+    healthcheck:
+      test: [CMD, node, scripts/check-runtime.js, --worker=webhooks]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  gateway:
+    image: localhost/orilla-gateway:${DEPLOYMENT_NAME:-orilla}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: gateway
+    user: "101:101"
+    expose: ["8080", "8333"]
+    ports:
+      - "127.0.0.1:${APP_PORT:-18080}:8080"
+      - "127.0.0.1:${S3_PORT:-18338}:8333"
+    depends_on:
+      api:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_started
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m,mode=1777"]
+    cpus: 0.5
+    mem_limit: 128m
+    pids_limit: 64
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/health/ready]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  postgres-data:
+  objects:
+  worker-scratch:

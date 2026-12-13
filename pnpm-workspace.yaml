@@ -1,0 +1,20 @@
+packages:
+  - "."
+  - "apps/site"
+  - "apps/docs"
+allowBuilds:
+  esbuild@0.28.2: true
+minimumReleaseAgeExclude:
+  - "@videojs/core@10.1.0"
+  - "@videojs/hlsjs-video@10.1.0"
+  - "@videojs/media@10.1.0"
+  - "@videojs/native-hls-video@10.1.0"
+  - "@videojs/react@10.1.0"
+  - "@videojs/spf@10.1.0"
+  - "@videojs/store@10.1.0"
+  - "@videojs/utils@10.1.0"
+  - "@astrojs/internal-helpers@0.13.0"
+  - "@astrojs/markdown-satteri@0.4.4"
+  - "@astrojs/prism@4.1.0"
+  - "@astrojs/telemetry@3.4.0"
+  - astro@7.4.0
