@@ -57,4 +57,4 @@ Orilla Core is licensed under [AGPL-3.0-only](LICENSE). The [SDK](packages/sdk/L
 
 ---
 
-If Orilla helps you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/rivrez01).
+<a href='https://ko-fi.com/V7V3AHGKZ' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi5.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
