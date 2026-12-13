@@ -6,7 +6,7 @@
   "description": "React and HTML player for Orilla video on demand",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/RivierGrullon/orilla.git",
+    "url": "git+https://github.com/orilla-video/orilla.git",
     "directory": "packages/player"
   },
   "publishConfig": {

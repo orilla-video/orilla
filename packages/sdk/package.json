@@ -6,7 +6,7 @@
   "description": "TypeScript client for the Orilla Video API",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/RivierGrullon/orilla.git",
+    "url": "git+https://github.com/orilla-video/orilla.git",
     "directory": "packages/sdk"
   },
   "publishConfig": {

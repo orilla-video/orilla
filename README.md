@@ -2,6 +2,8 @@
 
 Run a video library on your own infrastructure. Upload or import video, encode it with FFmpeg, and deliver adaptive HLS through public or signed playback links. The dashboard includes teams, environment quotas, usage, analytics, clips and webhooks. Standalone administration is the default. You can run Core without an external account.
 
+**Beta** · [Documentation](https://orilla-docs.orbicloud.app/) · [Release notes](https://github.com/orilla-video/orilla/releases) · [Report a bug](https://github.com/orilla-video/orilla/issues/new/choose)
+
 ## Behind Play
 
 How does one MP4 become a looping preview and a full lesson on a course website? Follow the file through Orilla, see how a server can restrict playback and check how much video the learner watched.
@@ -15,6 +17,8 @@ How does one MP4 become a looping preview and a full lesson on a course website?
 Start in a clean copy on a Unix host with a local Docker engine, Compose v2, a POSIX shell, curl, OpenSSL and standard command-line utilities. The first build downloads public images and packages. The application, database, object storage and media tools run in containers.
 
 ```sh
+git clone https://github.com/orilla-video/orilla.git
+cd orilla
 ./orilla up
 ```
 

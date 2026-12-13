@@ -8,9 +8,11 @@ The repository includes `Dockerfile` and `compose.production.yml`. The platform 
 
 ## Try the stack on your machine
 
-From a clean checkout with Docker and Compose v2, run the following command.
+Install Git, Docker and Compose v2. Clone [Orilla Core](https://github.com/orilla-video/orilla) into a new directory.
 
 ```sh
+git clone https://github.com/orilla-video/orilla.git
+cd orilla
 ./orilla up
 ```
 

@@ -23,6 +23,7 @@ For each release, retain the matching source, license texts, installation instru
 | Compatibility contracts and analytics aliases | [Mux notice](../packages/data/licenses/mux-embed-LICENSE) and [alias attribution](../packages/data/src/mux-aliases.ts) from mux-embed 5.18.2 | Review source provenance and permission for derived material and examples. |
 | Manrope | [SIL OFL 1.1](../apps/web/public/fonts/Manrope-LICENSE.txt) and the font package's notices | Compare the copies in the [site](../apps/site/public/fonts/Manrope-LICENSE.txt) and [guides](../apps/docs/public/fonts/Manrope-LICENSE.txt) with the installed package on every font upgrade. |
 | Flower video and poster | [Media provenance](../apps/site/public/media/SOURCES.md) records the MDN CC0 source and derived frame | Check provenance before redistribution. Other media used during verification is generated locally or referenced as test input. |
+| Walkthroughs and animated previews | [Dashboard](demo.md), [course](course.md) and [Behind Play](overview.md) describe the recordings in `docs/media/` | These local screen captures include original landscape animations, a sample course and original music. The dashboard video also uses the CC0 flower clip described above. The trademark policy applies to the Orilla graphics. |
 
 ## Code delivered to browsers and servers
 
