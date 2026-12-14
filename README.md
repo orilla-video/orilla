@@ -4,13 +4,15 @@ Run a video library on your own infrastructure. Upload or import video, encode i
 
 **Beta** · [Documentation](https://orilla-docs.orbicloud.app/) · [Release notes](https://github.com/orilla-video/orilla/releases) · [Report a bug](https://github.com/orilla-video/orilla/issues/new/choose)
 
-## Behind Play
+## Orilla Core in 45 seconds
 
-How does one MP4 become a looping preview and a full lesson on a course website? Follow the file through Orilla, see how a server can restrict playback and check how much video the learner watched.
+Upload an MP4, switch to 1080p, copy the iframe into a web page and check the views in the dashboard.
 
-[![Behind Play. One landscape animation becomes three streaming resolutions and plays inside a sample course.](docs/media/orilla-overview.gif)](docs/media/orilla-overview.mp4?raw=true)
+[![Watch the Orilla Core demo. The video library shows five ready videos and the Upload video button.](docs/media/orilla-product-demo.jpg)](docs/media/orilla-product-demo-45s.mp4?raw=true)
 
-[Watch Behind Play](docs/media/orilla-overview.mp4?raw=true) (1:24, MP4, English) · [Read the timed guide](docs/overview.md) · [Build the course example](docs/course.md) · [Tour the dashboard](docs/demo.md)
+[Watch the demo](docs/media/orilla-product-demo-45s.mp4?raw=true) (45 s, silent MP4) · [Follow the steps](docs/product-demo.md) · [Tour the dashboard](docs/demo.md)
+
+For a longer example with a looping preview and signed playback, [watch Behind Play](docs/media/orilla-overview.mp4?raw=true), [read the timed guide](docs/overview.md) or [build the course example](docs/course.md).
 
 ## Run locally
 
